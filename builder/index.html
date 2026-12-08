@@ -197,7 +197,8 @@
   <div class="settings" id="setFields"></div>
   <div class="actions"><button class="primary" id="setSave">Enregistrer</button><button id="setClose">Fermer</button>
     <span class="spacer" style="flex:1"></span>
-    <button id="diag" title="Crée un ZIP (installation, outils, presets, dernières erreurs) à joindre à un retour. Rien n'est envoyé.">Rapport de diagnostic</button></div>
+    <button id="diag" title="Crée un ZIP (installation, outils, presets, dernières erreurs) à joindre à un retour. Rien n'est envoyé.">Rapport de diagnostic</button>
+    <button id="clearCache" title="Supprime les têtes, teintes et aperçus générés ; ils sont refaits à la demande.">Vider le cache</button></div>
 </dialog>
 
 <script type="module">
@@ -1719,6 +1720,14 @@ $('diag').onclick = async () => {
   catch (e) { dialog(T('Erreur'), e.message); }
   b.disabled = false; b.textContent = label;
 };
+// Vider le cache : têtes, teintes et aperçus générés, refaits à la demande
+$('clearCache').onclick = async () => {
+  if (!confirm(T("Supprimer les têtes, teintes et aperçus générés ? Ils seront refaits à la prochaine ouverture d'un follower ou au prochain build. Choix des followers, réglages, exports RaceMenu et packs construits ne sont pas touchés."))) return;
+  const b = $('clearCache'), label = b.textContent; b.disabled = true; b.textContent = T('Suppression…');
+  try { const r = await api('/api/clear-cache', { method: 'POST' }); dialog(T('Vider le cache'), r.texte); }
+  catch (e) { dialog(T('Erreur'), e.message); }
+  b.disabled = false; b.textContent = label;
+};
 // MO2 lancé hors de MO2 : prévenir dès l'ouverture (Data ne contient pas les mods) ; version dans l'en-tête
 api('/api/settings').then(r => {
   if (r.version) $('version').textContent = r.version;
@@ -1855,6 +1864,8 @@ function bodySkinTex(s, suffix = '_d') {
 // Overlays du visage (RaceMenu) : comme le jeu, une copie de la géométrie de la tête par overlay, dessinée par-dessus
 // la peau (décalage de profondeur), texture × couleur, opacité = alpha de la texture × alpha du preset
 let lastOvl = [];
+// lueur d'un overlay (couleur émissive × intensité du preset) : une peinture à couleur noire n'est visible que par elle
+const ovlGlow = l => l.glow ? { emissive: l.glow, emissiveIntensity: l.glowMult ?? 1, emissiveMap: null } : {};
 function addFaceOverlays(group, data) {
   const head = tintTarget(data) ?? data.shapes.filter(isFace).sort((a, b) => b.verts.length - a.verts.length)[0];
   const base = head && group.children.find(m => m.userData.name === head.name);
@@ -1862,7 +1873,7 @@ function addFaceOverlays(group, data) {
   lastOvl.forEach((l, i) => {
     const mat = new THREE.MeshStandardMaterial({ roughness: .7, transparent: true, opacity: l.alpha, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -2 - i, side: THREE.FrontSide,
-      color: l.color == null ? 0xffffff : l.color });
+      color: l.color == null ? 0xffffff : l.color, ...ovlGlow(l) });
     mat.map = loadTex('/api/texture?path=' + encodeURIComponent(l.tex), true, mat);
     const m = new THREE.Mesh(base.geometry, mat);
     m.userData = { face: true, ovl: true, name: l.node };
@@ -1883,7 +1894,7 @@ function addBodyOverlays(group, data) {
       if (!base) continue;
       const mat = new THREE.MeshStandardMaterial({ roughness: .7, transparent: true, opacity: l.alpha, depthWrite: false,
         polygonOffset: true, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -2 - i, side: THREE.FrontSide,
-        color: l.color == null ? 0xffffff : l.color });
+        color: l.color == null ? 0xffffff : l.color, ...ovlGlow(l) });
       mat.map = loadTex('/api/texture?path=' + encodeURIComponent(l.tex), true, mat);
       const m = new THREE.Mesh(base.geometry, mat);
       m.userData = { ovl: true, body: true, name: l.node };
@@ -2043,7 +2054,8 @@ function buildGroup(group, data, mode) {
       if ($('tTex').checked && s.diffuse) {
         mat.color.set(0xffffff);
         // skin choisi : diffuse du visage du skin sur notre tête (comme le FaceGen livré)
-        const skinFace = group === groups.head && skinHead && s === tintTarget(data);
+        // tête COTR (textures\!COR…) : le visage du skin n'est pas fait pour elle, le build la garde (Skins.Apply)
+        const skinFace = group === groups.head && skinHead && s === tintTarget(data) && !/^(textures\\)?!cor/i.test((s.diffuse || '').replace(/\//g, '\\').replace(/^\\+/, ''));
         const skinBody = group === groups.body && bodySkinTex(s);
         mat.map = loadTex(skinFace ? skinHead : skinBody || '/api/texture?path=' + encodeURIComponent(s.diffuse), true, mat);
         if (group === groups.body && s.skinTint) applySkinTint(mat, skinTone());

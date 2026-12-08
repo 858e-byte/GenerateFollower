@@ -1313,5 +1313,21 @@
  "Non : pas de vue 3D de la tête ni du corps, pour les cartes graphiques avec peu de mémoire vidéo ou quand Skyrim tourne à côté. Le reste du Builder fonctionne pareil et les packs construits sont identiques.": "No: no 3D view of the head or body, for graphics cards with little video memory or when Skyrim is running alongside. The rest of the Builder works the same and the packs it builds are identical.",
  "Aperçu 3D désactivé (Réglages).": "3D preview turned off (Settings).",
  "Tu peux désactiver l'aperçu 3D dans les Réglages ; le reste du Builder marche pareil.": "You can turn off the 3D preview in Settings; the rest of the Builder works the same.",
- "Taille : {0}": "Height: {0}"
+ "Taille : {0}": "Height: {0}",
+ "ATTENTION {0}  overlays au-delà du nombre réglé dans skee64.ini (iNumOverlays), absents du follower : {1}": "WARNING {0}  overlays beyond the number set in skee64.ini (iNumOverlays), missing on the follower: {1}",
+ "Cache vidé : {0} fichiers ({1} Mo), {2} en cours d'utilisation laissés": "Cache cleared: {0} files ({1} MB), {2} in use left",
+ "Cache vidé : {0} fichiers ({1} Mo).": "Cache cleared: {0} files ({1} MB).",
+ "{0} fichiers en cours d'utilisation n'ont pas pu être supprimés.": "{0} files in use could not be deleted.",
+ "Les têtes, teintes et aperçus seront refaits à la prochaine ouverture d'un follower ou au prochain build. Rien d'autre n'est supprimé : choix des followers, réglages, exports RaceMenu et packs construits restent en place.": "Heads, face tints and previews will be rebuilt the next time you open a follower or build. Nothing else is deleted: follower choices, settings, RaceMenu exports and built packs stay in place.",
+ "Vider le cache": "Clear cache",
+ "Suppression…": "Deleting…",
+ "Supprimer les têtes, teintes et aperçus générés ? Ils seront refaits à la prochaine ouverture d'un follower ou au prochain build. Choix des followers, réglages, exports RaceMenu et packs construits ne sont pas touchés.": "Delete the generated heads, face tints and previews? They will be rebuilt the next time you open a follower or build. Follower choices, settings, RaceMenu exports and built packs are not touched.",
+ "Supprime les têtes, teintes et aperçus générés ; ils sont refaits à la demande.": "Deletes the generated heads, face tints and previews; they are rebuilt when needed.",
+ "SKIN    {0}  tête COTR : le visage du skin n'est pas fait pour elle, visage COTR gardé (corps seulement)": "SKIN    {0}  COTR head: the skin's face is not made for it, COTR face kept (body only)",
+ "SKIN    {0}  tête COTR : visage {1} du skin (tête du follower : {2})": "SKIN    {0}  COTR head: skin face {1} (follower's head: {2})",
+ "TRI     {0} : {1} retiré ({2} sommets, mesh {3}) : figerait le jeu au dialogue": "TRI     {0} : {1} removed ({2} vertices, mesh {3}): would freeze the game in dialogue",
+ "EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)": "EXPORT  {0}  shape {1} keeps its name (part not copied: {2} is not in the plugin)",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "head likely rejected in game (pale face or default head): FaceGen shape(s) with no part of that name on the NPC: {0}",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "head likely rejected in game (pale face or default head): NPC part(s) missing from the FaceGen: {0}",
+ "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "CHECK FaceGen: {0} heads checked, {1} with problems"
 }

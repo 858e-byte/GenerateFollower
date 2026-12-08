@@ -219,7 +219,8 @@ public static class AppWindow
             var form = new WinForms.Form
             {
                 Text = $"Follower Builder - GenerateFollower {SupportReport.Version}",
-                Width = 1500, Height = 950, StartPosition = WinForms.FormStartPosition.CenterScreen,
+                // à l'échelle de l'affichage (200 % : la page s'agrandit d'elle-même, la fenêtre aussi), sans dépasser l'écran
+                Size = Native.Theme.Fit(Native.Theme.S(1500, 950)), StartPosition = WinForms.FormStartPosition.CenterScreen,
                 Icon = AppIcon(), BackColor = Splash.Back,
             };
             var view = new Microsoft.Web.WebView2.WinForms.WebView2 { Dock = WinForms.DockStyle.Fill, DefaultBackgroundColor = Splash.Back };
@@ -306,6 +307,10 @@ public static class AppWindow
         readonly WinForms.Label note;
         readonly WinForms.Button reopen;
 
+        /// <summary>Pixels à 100 % → pixels à l'échelle de l'affichage (125 %, 200 %…). L'écran de démarrage s'affiche avant le
+        /// chargement de la langue : il ne passe pas par Native.Theme (dont les polices dépendent de la langue).</summary>
+        int S(int px) => (int)Math.Round(px * DeviceDpi / 96.0);
+
         public Splash()
         {
             Text = "GenerateFollower";
@@ -314,7 +319,7 @@ public static class AppWindow
             MaximizeBox = false;
             StartPosition = WinForms.FormStartPosition.CenterScreen;
             AutoScaleMode = WinForms.AutoScaleMode.Dpi;
-            ClientSize = new Drawing.Size(520, 210);
+            ClientSize = new Drawing.Size(S(520), S(210));
             BackColor = Back;
             ForeColor = Drawing.Color.White;
             var font = new Drawing.Font("Segoe UI", 10f);
@@ -322,31 +327,31 @@ public static class AppWindow
             var title = new WinForms.Label
             {
                 Text = "Follower Builder", Font = new Drawing.Font("Segoe UI Semibold", 17f), AutoSize = true,
-                Location = new Drawing.Point(24, 18),
+                Location = new Drawing.Point(S(24), S(18)),
             };
             var version = new WinForms.Label
             {
                 Text = "GenerateFollower " + SupportReport.Version, ForeColor = Drawing.Color.FromArgb(150, 160, 180),
-                AutoSize = true, Location = new Drawing.Point(27, 56),
+                AutoSize = true, Location = new Drawing.Point(S(27), S(56)),
             };
             step = new WinForms.Label
             {
-                Text = L.T("Démarrage…"), AutoSize = false, Location = new Drawing.Point(27, 92), Size = new Drawing.Size(466, 24),
+                Text = L.T("Démarrage…"), AutoSize = false, Location = new Drawing.Point(S(27), S(92)), Size = new Drawing.Size(S(466), S(24)),
             };
             bar = new WinForms.ProgressBar
             {
-                Style = WinForms.ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 30, Location = new Drawing.Point(27, 120),
-                Size = new Drawing.Size(466, 10),
+                Style = WinForms.ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 30, Location = new Drawing.Point(S(27), S(120)),
+                Size = new Drawing.Size(S(466), S(10)),
             };
             note = new WinForms.Label
             {
                 Text = L.T("Tout se passe sur ton PC : rien n'est envoyé sur Internet, le dossier du jeu n'est jamais modifié."),
-                ForeColor = Drawing.Color.FromArgb(150, 160, 180), AutoSize = false, Location = new Drawing.Point(27, 145),
-                Size = new Drawing.Size(466, 44), Font = new Drawing.Font("Segoe UI", 9f),
+                ForeColor = Drawing.Color.FromArgb(150, 160, 180), AutoSize = false, Location = new Drawing.Point(S(27), S(145)),
+                Size = new Drawing.Size(S(466), S(44)), Font = new Drawing.Font("Segoe UI", 9f),
             };
             reopen = new WinForms.Button
             {
-                Text = L.T("Rouvrir dans le navigateur"), AutoSize = true, Visible = false, Location = new Drawing.Point(27, 140),
+                Text = L.T("Rouvrir dans le navigateur"), AutoSize = true, Visible = false, Location = new Drawing.Point(S(27), S(140)),
                 FlatStyle = WinForms.FlatStyle.System,
             };
             Controls.AddRange([title, version, step, bar, note, reopen]);
@@ -378,12 +383,12 @@ public static class AppWindow
                 var why = new WinForms.Label
                 {
                     Text = L.T("Pourquoi : {0}", reason), ForeColor = grey, Font = small, AutoSize = false,
-                    Location = new Drawing.Point(27, y), Size = new Drawing.Size(466, 36),
+                    Location = new Drawing.Point(S(27), S(y)), Size = new Drawing.Size(S(466), S(36)),
                 };
                 var link = new WinForms.LinkLabel
                 {
                     Text = L.T("Installer Microsoft Edge WebView2 (gratuit) pour avoir la fenêtre intégrée, puis relancer"),
-                    Font = small, AutoSize = false, Location = new Drawing.Point(27, y + 36), Size = new Drawing.Size(466, 22),
+                    Font = small, AutoSize = false, Location = new Drawing.Point(S(27), S(y + 36)), Size = new Drawing.Size(S(466), S(22)),
                     LinkColor = Drawing.Color.FromArgb(110, 168, 255), ActiveLinkColor = Drawing.Color.FromArgb(150, 190, 255),
                 };
                 link.LinkClicked += (_, _) => { try { Process.Start(new ProcessStartInfo(WebView2Download) { UseShellExecute = true }); } catch (Exception) { } };
@@ -393,25 +398,25 @@ public static class AppWindow
             var hint = new WinForms.Label
             {
                 Text = L.T("Rien ne s'affiche ? Colle cette adresse dans ton navigateur :"), Font = small, AutoSize = false,
-                Location = new Drawing.Point(27, y), Size = new Drawing.Size(466, 20),
+                Location = new Drawing.Point(S(27), S(y)), Size = new Drawing.Size(S(466), S(20)),
             };
             var address = new WinForms.TextBox
             {
-                Text = url, ReadOnly = true, Location = new Drawing.Point(27, y + 22), Size = new Drawing.Size(300, 24),
+                Text = url, ReadOnly = true, Location = new Drawing.Point(S(27), S(y + 22)), Size = new Drawing.Size(S(300), S(24)),
                 BackColor = Drawing.Color.FromArgb(40, 45, 56), ForeColor = Drawing.Color.White, BorderStyle = WinForms.BorderStyle.FixedSingle,
             };
             var copy = new WinForms.Button
             {
-                Text = L.T("Copier"), AutoSize = true, Location = new Drawing.Point(335, y + 20), FlatStyle = WinForms.FlatStyle.System,
+                Text = L.T("Copier"), AutoSize = true, Location = new Drawing.Point(S(335), S(y + 20)), FlatStyle = WinForms.FlatStyle.System,
             };
             copy.Click += (_, _) => { try { WinForms.Clipboard.SetText(url); copy.Text = L.T("Copiée"); } catch (Exception) { } };
             Controls.AddRange([hint, address, copy]);
             reopen.Visible = true;
-            reopen.Location = new Drawing.Point(27, y + 56);
+            reopen.Location = new Drawing.Point(S(27), S(y + 56));
             reopen.Click += (_, _) => reopenAction();
-            note.Location = new Drawing.Point(27, y + 92);
+            note.Location = new Drawing.Point(S(27), S(y + 92));
             note.Text = L.T("Ferme cette fenêtre pour arrêter GenerateFollower.");
-            ClientSize = new Drawing.Size(520, y + 130);
+            ClientSize = new Drawing.Size(S(520), S(y + 130));
             Activate();
         }
     }

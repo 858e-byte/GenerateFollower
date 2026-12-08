@@ -638,7 +638,15 @@ public static partial class SmpHair
         var race = ctx.Need<IRaceGetter>(row.Race, "race");
         var fid = npc.FormKey.ID.ToString("X3");
         var aa = mod.ArmorAddons.AddNew($"GF_Perruque_{fid}");
-        aa.Race.SetTo(race);
+        // Race à race d'armure (COTR : 00DZN_NordRace → sa race d'armure) : le jeu choisit les ARMA d'après la race
+        // d'armure ; une ARMA de la seule race du PNJ n'est pas affichée (cotr-female1 chauve, 07/12). Les deux, comme
+        // les pièces de corps de COTR.
+        if (!race.ArmorRace.IsNull)
+        {
+            aa.Race.SetTo(race.ArmorRace.FormKey);
+            aa.AdditionalRaces.Add(race.ToLink());
+        }
+        else aa.Race.SetTo(race);
         aa.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Hair, ArmorType = ArmorType.Clothing };
         aa.WorldModel = new GenderedItem<Model?>(new Model { File = wigModel }, new Model { File = wigModel });
         aa.WeightSliderEnabled = new GenderedItem<bool>(wig.WeightSlider, wig.WeightSlider);

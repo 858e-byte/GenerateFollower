@@ -1313,5 +1313,21 @@
  "Non : pas de vue 3D de la tête ni du corps, pour les cartes graphiques avec peu de mémoire vidéo ou quand Skyrim tourne à côté. Le reste du Builder fonctionne pareil et les packs construits sont identiques.": "Нет: без 3D-вида головы и тела — для видеокарт с малым объёмом видеопамяти или когда рядом запущен Skyrim. Остальное в Builder работает так же, собранные паки идентичны.",
  "Aperçu 3D désactivé (Réglages).": "3D-просмотр отключён (Настройки).",
  "Tu peux désactiver l'aperçu 3D dans les Réglages ; le reste du Builder marche pareil.": "3D-просмотр можно отключить в настройках; остальное в Builder работает так же.",
- "Taille : {0}": "Рост: {0}"
+ "Taille : {0}": "Рост: {0}",
+ "ATTENTION {0}  overlays au-delà du nombre réglé dans skee64.ini (iNumOverlays), absents du follower : {1}": "ВНИМАНИЕ {0}  оверлеи сверх числа, заданного в skee64.ini (iNumOverlays), у компаньона их не будет: {1}",
+ "Cache vidé : {0} fichiers ({1} Mo), {2} en cours d'utilisation laissés": "Кэш очищен: {0} файлов ({1} МБ), {2} используемых оставлено",
+ "Cache vidé : {0} fichiers ({1} Mo).": "Кэш очищен: {0} файлов ({1} МБ).",
+ "{0} fichiers en cours d'utilisation n'ont pas pu être supprimés.": "Не удалось удалить {0} используемых файлов.",
+ "Les têtes, teintes et aperçus seront refaits à la prochaine ouverture d'un follower ou au prochain build. Rien d'autre n'est supprimé : choix des followers, réglages, exports RaceMenu et packs construits restent en place.": "Головы, оттенки лица и превью будут созданы заново при следующем открытии компаньона или сборке. Больше ничего не удаляется: выбор компаньонов, настройки, экспорты RaceMenu и собранные паки остаются на месте.",
+ "Vider le cache": "Очистить кэш",
+ "Suppression…": "Удаление…",
+ "Supprimer les têtes, teintes et aperçus générés ? Ils seront refaits à la prochaine ouverture d'un follower ou au prochain build. Choix des followers, réglages, exports RaceMenu et packs construits ne sont pas touchés.": "Удалить созданные головы, оттенки лица и превью? Они будут созданы заново при следующем открытии компаньона или сборке. Выбор компаньонов, настройки, экспорты RaceMenu и собранные паки не затрагиваются.",
+ "Supprime les têtes, teintes et aperçus générés ; ils sont refaits à la demande.": "Удаляет созданные головы, оттенки лица и превью; они создаются заново при необходимости.",
+ "SKIN    {0}  tête COTR : le visage du skin n'est pas fait pour elle, visage COTR gardé (corps seulement)": "SKIN    {0}  голова COTR: лицо скина не подходит к ней, лицо COTR сохранено (только тело)",
+ "SKIN    {0}  tête COTR : visage {1} du skin (tête du follower : {2})": "SKIN    {0}  голова COTR: лицо {1} из скина (голова компаньона: {2})",
+ "TRI     {0} : {1} retiré ({2} sommets, mesh {3}) : figerait le jeu au dialogue": "TRI     {0} : {1} удалён ({2} вершин, меш {3}): игра зависла бы в диалоге",
+ "EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)": "EXPORT  {0}  форма {1} сохраняет своё имя (часть не скопирована: {2} нет в плагине)",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "голова, вероятно, будет отклонена в игре (бледное лицо или голова по умолчанию): форма(ы) FaceGen без части с таким именем у NPC: {0}",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "голова, вероятно, будет отклонена в игре (бледное лицо или голова по умолчанию): части NPC, отсутствующие в FaceGen: {0}",
+ "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "ПРОВЕРКА FaceGen: проверено голов: {0}, с ошибками: {1}"
 }

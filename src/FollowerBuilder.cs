@@ -147,6 +147,16 @@ public static class FollowerBuilder
                             foreach (var h in mod.HeadParts.Where(x => x.FormKey == mine.FormKey || mine.ExtraParts.Any(e => e.FormKey == x.FormKey)))
                                 if (h.EditorID is { } ours && ours.StartsWith(Standalone.Prefix))
                                     map.TryAdd(ours[Standalone.Prefix.Length..], ours);
+                    // Un nom GF_ de la fiche sans copie dans notre plugin garde son nom d'origine : pièce annexe d'un headpart
+                    // d'un plugin autorisé, gardé tel quel avec ses annexes (ombre des yeux 00DZB_EyeFemaleShadow de
+                    // COR-faceparts_eye.esp sous les yeux de COR_AllRace.esp). Renommée, la forme ne correspondait à aucune
+                    // pièce du PNJ et le jeu refaisait une tête par défaut, visage blanc (cotr-female1, 08/12).
+                    var ourNames = new HashSet<string>(mod.HeadParts.Select(h => h.EditorID ?? ""), StringComparer.OrdinalIgnoreCase);
+                    foreach (var k in map.Where(m => m.Value.StartsWith(Standalone.Prefix) && !ourNames.Contains(m.Value)).Select(m => m.Key).ToList())
+                    {
+                        report.AppendLine(L.T("EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)", row.Id, k, map[k]));
+                        map.Remove(k);
+                    }
                     // Cheveux SMP : os de physique redirigés vers la tête (cheveux rigides). Renommer ces os à leur nom
                     // d'origine pour que HDT-SMP recrée la physique sur le PNJ n'a rien changé (test 11, Luna et Anna).
                     // export abîmé (RaceMenu 0.5 b7) : textures du visage sur le gloss et les yeux humides, remises d'origine
@@ -364,6 +374,7 @@ public static class FollowerBuilder
         else if (overlays.Files.Count > 0) report.AppendLine(L.T("ATTENTION textures d'overlays non copiées (standalone=false) : {0}", overlays.Files.Count));
         if (standalone != null)
         {
+            foreach (var note in standalone.TriNotes) report.AppendLine(note);
             report.AppendLine(L.T("Fichiers des headparts recréés (followers autonomes) : {0}", standalone.CopyFiles(modDir).Trim()));
             foreach (var (id, w) in wigs) report.AppendLine(L.T("PERRUQUE {0}  copie : {1}", id, SmpHair.PatchCopies(w, modDir, standalone)));
         }
@@ -392,6 +403,7 @@ public static class FollowerBuilder
                             if (strings.Data[i].Length > 0 && standalone.TextureMap(strings.Data[i]) is { } moved) { strings.Data[i] = moved; ovl++; }
             if (ovl > 0) report.AppendLine(L.T("Overlays : {0} chemins de textures vers {1}\\ (script {2})", ovl, Standalone.SubFolder, Overlays.Script));
         }
+        CheckFaceGen(ctx, mod, built, geomDir, report);
         if (built.Count == 0)
         {
             // pas de dossiers vides laissés dans out\ (signalement du 12/11 : « le build ne crée que des dossiers vides »)
@@ -608,6 +620,55 @@ public static class FollowerBuilder
         if (!File.Exists(dds))
             return L.T("(tête non exportée) la teinte du visage n'a pas été créée ({0}) : voir les lignes « ECHEC teinte » de la console ou de work\\app.log.", Path.GetFileName(dds));
         return L.T("(tête non exportée) aucun export RaceMenu trouvé : « Export Head » sous le nom exact « {0} », puis « Rescanner ».", name);
+    }
+
+    /// <summary>
+    /// Dernier contrôle des têtes livrées : chaque forme du FaceGen doit porter le nom (EditorID) d'une pièce du PNJ ou
+    /// d'une de ses pièces annexes, et chaque pièce visible du PNJ doit avoir sa forme. Sinon le jeu rejette le FaceGen
+    /// et refait une tête par défaut (visage blanc de cotr-female1, 08/12 : forme renommée GF_ sans pièce de ce nom).
+    /// Lecture seule ; une ligne ATTENTION par défaut, une ligne de bilan.
+    /// </summary>
+    static void CheckFaceGen(Context ctx, SkyrimMod mod, IEnumerable<(PresetRow Row, Npc Npc)> built, string geomDir, StringBuilder report)
+    {
+        IHeadPartGetter? Resolve(FormKey key) =>
+            mod.HeadParts.FirstOrDefault(h => h.FormKey == key) ?? (ctx.Cache.TryResolve<IHeadPartGetter>(key, out var hp) ? hp : null);
+        static bool HasModel(IHeadPartGetter hp) => hp.Model?.File is { } f && !string.IsNullOrEmpty(f.ToString());
+        int checkedHeads = 0, bad = 0;
+        foreach (var (row, npc) in built)
+        {
+            var path = Path.Combine(geomDir, npc.FormKey.ID.ToString("X8") + ".nif");
+            if (!File.Exists(path)) continue;
+            // pièces du PNJ et leurs annexes (récursif), par EditorID
+            var parts = new Dictionary<string, IHeadPartGetter>(StringComparer.OrdinalIgnoreCase);
+            var todo = new Stack<FormKey>(npc.HeadParts.Select(l => l.FormKey));
+            var seen = new HashSet<FormKey>();
+            while (todo.Count > 0)
+            {
+                var key = todo.Pop();
+                if (!seen.Add(key) || Resolve(key) is not { } hp) continue;
+                parts.TryAdd(hp.EditorID ?? "", hp);
+                foreach (var e in hp.ExtraParts) todo.Push(e.FormKey);
+            }
+            List<string> shapes;
+            // formes cachées (coiffure sous une perruque, SmpHair.HideShapes) : leur pièce est sortie de la fiche, le
+            // jeu les accepte (cotr-female1 validée en jeu le 08/12)
+            try
+            {
+                var hidden = SmpHair.HiddenShapes(File.ReadAllBytes(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                shapes = Nif.Load(path).Shapes.Select(s => s.Name).Where(n => n.Length > 0 && !hidden.Contains(n)).ToList();
+            }
+            catch (GfException e) { report.AppendLine(L.T("ATTENTION {0}  {1}", row.Id, e.Message)); bad++; continue; }
+            checkedHeads++;
+            var shapeSet = new HashSet<string>(shapes, StringComparer.OrdinalIgnoreCase);
+            var unknown = shapes.Where(s => !parts.ContainsKey(s)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var missing = parts.Values.Where(h => HasModel(h) && !shapeSet.Contains(h.EditorID ?? "")).Select(h => h.EditorID).ToList();
+            if (unknown.Count > 0)
+                report.AppendLine(L.T("ATTENTION {0}  {1}", row.Id, L.T("tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}", string.Join(", ", unknown))));
+            if (missing.Count > 0)
+                report.AppendLine(L.T("ATTENTION {0}  {1}", row.Id, L.T("tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}", string.Join(", ", missing))));
+            if (unknown.Count + missing.Count > 0) bad++;
+        }
+        report.AppendLine(L.T("CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut", checkedHeads, bad));
     }
 
     /// <summary>Nom de plugin GF_&lt;nom&gt;.esp : lettres, chiffres, _ et - seulement.</summary>

@@ -51,6 +51,19 @@ public class Overlays(Context ctx)
         return counts;
     }
 
+    /// <summary>Lueur d'un overlay pour l'aperçu (clés NiOverride 0 = couleur émissive, 1 = intensité) : « glow » (0xRRGGBB)
+    /// et « glowMult », seulement si elle se voit. Peintures lumineuses à couleur noire (tatouages SlaveTats du genre
+    /// Succubus) : l'aperçu ne lisait que la couleur et les montrait noires (signalement d'un joueur, 05/12).</summary>
+    public static void AddGlow(JsonObject layer, IEnumerable<OverrideValue> vals)
+    {
+        var list = vals as IList<OverrideValue> ?? vals.ToList();
+        var mult = list.LastOrDefault(v => v.Key == 1)?.Data is { } m && m.GetValueKind() == System.Text.Json.JsonValueKind.Number ? (float)m.GetValue<double>() : 0f;
+        var glow = list.LastOrDefault(v => v.Key == 0)?.Data is { } g && g.GetValueKind() == System.Text.Json.JsonValueKind.Number ? unchecked((int)(long)g.GetValue<double>()) & 0xFFFFFF : 0;
+        if (mult <= 0.001f || glow == 0) return;
+        layer["glow"] = glow;
+        layer["glowMult"] = mult;
+    }
+
     /// <summary>« Actors\…\x.dds », « textures\… », « data/textures/… » -> « textures\Actors\…\x.dds ».</summary>
     public static string NormTexture(string path)
     {
@@ -142,10 +155,22 @@ public class Overlays(Context ctx)
         var dropped = new List<string>();
         var skippedFace = new List<string>();
         var faceLayers = new List<(int Index, string Tex, int? Color, float Alpha)>();
+        var beyond = new List<string>();
         foreach (var g in j.Overrides.GroupBy(v => v.Node))
         {
             var m = NodeRx.Match(g.Key);
-            if (!m.Success || !counts.TryGetValue(m.Groups[1].Value, out var n) || int.Parse(m.Groups[2].Value) >= n) continue;
+            if (!m.Success || !counts.TryGetValue(m.Groups[1].Value, out var n)) continue;
+            if (int.Parse(m.Groups[2].Value) >= n)
+            {
+                // emplacement au-delà de iNumOverlays (skee64.ini) : n'existe pas sur le PNJ. Souvent posé par un autre mod
+                // sur le joueur (SlaveTats…) ; dit au rapport s'il porte une vraie texture visible (avant : écarté sans un mot)
+                var bt = g.LastOrDefault(v => v.Key == TextureKey && v.Index == 0)?.Data;
+                var ba = g.LastOrDefault(v => v.Key == AlphaKey)?.Data is { } bad && bad.GetValueKind() == System.Text.Json.JsonValueKind.Number ? (float)bad.GetValue<double>() : 1f;
+                if (bt?.GetValueKind() == System.Text.Json.JsonValueKind.String && bt.GetValue<string>() is { Length: > 0 } bts && ba > 0.001f
+                    && !NormTexture(bts).EndsWith(@"overlays\default.dds", StringComparison.OrdinalIgnoreCase))
+                    beyond.Add($"{g.Key} ({Path.GetFileName(bts)})");
+                continue;
+            }
             bool isFace = m.Groups[1].Value.Equals("Face", StringComparison.OrdinalIgnoreCase);
             if (noFace && isFace) continue;
             var vals = g.ToList();
@@ -182,6 +207,8 @@ public class Overlays(Context ctx)
             kept.Add($"{g.Key} {Path.GetFileName(tex)} α{alpha.ToString("0.##", CultureInfo.InvariantCulture)}");
         }
         foreach (var d in dropped) report.AppendLine(L.T("OVERLAY {0}  texture introuvable, ignoré : {1}", row.Id, d));
+        if (beyond.Count > 0)
+            report.AppendLine(L.T("ATTENTION {0}  overlays au-delà du nombre réglé dans skee64.ini (iNumOverlays), absents du follower : {1}", row.Id, string.Join(", ", beyond)));
         if (faceLayers.Count > 0)
         {
             var baked = bake != null && head?["diffuse"]?.GetValue<string>() is { Length: > 0 } diffuse

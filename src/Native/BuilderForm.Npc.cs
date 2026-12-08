@@ -59,7 +59,7 @@ public sealed partial class BuilderForm
         card.Controls.Add(H2(L.T("Résumé")));
         foreach (var (station, tab) in new[] { ("corps", "apparence"), ("combat", "combat"), ("vie", "vie") })
         {
-            var link = new LinkButton("• " + Summary(tab)) { Font = Theme.Small, Height = 22 };
+            var link = new LinkButton("• " + Summary(tab)) { Font = Theme.Small, Height = Theme.S(22) };
             link.Click += (_, _) => SetStation(station);
             card.Controls.Add(link);
         }
@@ -67,7 +67,7 @@ public sealed partial class BuilderForm
         card.Controls.Add(Muted(L.T("Un follower validé entre dans « Construire un pack des validés ».")
             + " " + L.T("Valider") + " / " + L.T("Rejeter") + " / " + L.T("Note (facultative)") + " : " + L.T("en haut de la fiche.")));
         card.Controls.Add(H2(L.T("Autres actions")));
-        var row = new HRow { Height = 34 };
+        var row = new HRow { Height = Theme.S(34) };
         var solo = new FlatButton(L.T("Construire ce follower seul"));
         solo.Click += async (_, _) => await Build(new JsonObject { ["mode"] = "seul", ["id"] = current }, solo);
         var exp = new FlatButton(L.T("Exporter la fiche"));
@@ -193,7 +193,7 @@ public sealed partial class BuilderForm
             card.Controls.Add(new ChosenRow(L.T("Remplace :") + " " + (n != null ? NpcLabel(n) : chosen), Theme.Ok, L.T("Retirer"), async () => await SaveReplace(null)));
             if (view.Use3D && n != null && Str(n, "tete") is { Length: > 0 } tete)
             {
-                var show = new FlatButton(L.T("Voir à côté")) { Width = 160 };
+                var show = new FlatButton(L.T("Voir à côté")) { Width = Theme.S(160) };
                 show.Click += (_, _) => ShowReplacedNpc(tete);
                 card.Controls.Add(new FixedEndRow(new Panel { BackColor = Theme.Card }, show));
             }
@@ -202,7 +202,7 @@ public sealed partial class BuilderForm
         }
 
         // paquet et lot
-        var row = new HRow { Height = 34 };
+        var row = new HRow { Height = Theme.S(34) };
         int total = (int)(Num(replaceInfo, "total") ?? 0);
         var build = new FlatButton(L.T("Construire GF_Remplacements ({0} PNJ choisi(s), tous presets)", total)) { Enabled = total > 0 };
         build.Click += async (_, _) =>
@@ -336,21 +336,21 @@ public sealed partial class BuilderForm
         readonly Panel scroll = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Bg };
         List<(JsonObject N, bool Blocked, string Was, Toggle Check, Picker Pick)> rows = [];
 
-        public ReplaceBatchDialog(BuilderForm f, JsonObject all, string sexe, string mod) : base(L.T("Remplacer des PNJ en lot"), new Size(980, 760))
+        public ReplaceBatchDialog(BuilderForm f, JsonObject all, string sexe, string mod) : base(L.T("Remplacer des PNJ en lot"), Theme.S(980, 760))
         {
             this.f = f; this.all = all; this.sexe = sexe; this.mod = mod;
             scroll.Controls.Add(box);
             Body.Controls.Add(scroll);
-            scroll.Resize += (_, _) => box.Width = scroll.ClientSize.Width - 4;
+            scroll.Resize += (_, _) => box.Width = scroll.ClientSize.Width - Theme.S(4);
             var save = AddButtonNoClose(L.T("Enregistrer"), true);
             save.Click += async (_, _) => await Save();
             AddButton(L.T("Fermer"), DialogResult.Cancel);
-            Shown += (_, _) => { Theme.DarkScroll(scroll); box.Width = scroll.ClientSize.Width - 4; Render(); };
+            Shown += (_, _) => { Theme.DarkScroll(scroll); box.Width = scroll.ClientSize.Width - Theme.S(4); Render(); };
         }
 
         FlatButton AddButtonNoClose(string text, bool primary)
         {
-            var b = new FlatButton(text) { Width = 140, Primary = primary, Margin = new Padding(8, 0, 0, 0) };
+            var b = new FlatButton(text) { Width = Theme.S(140), Primary = primary, Margin = Theme.S(8, 0, 0, 0) };
             Buttons.Controls.Add(b);
             return b;
         }
@@ -366,7 +366,7 @@ public sealed partial class BuilderForm
             foreach (Control c in box.Controls.Cast<Control>().ToList()) c.Dispose();
             box.Controls.Clear();
             box.Controls.Add(new TextLabel { Text = L.T("Choisis un mod, coche des PNJ, puis attribue tes followers (automatiquement ou à la main). Rien n'est enregistré avant « Enregistrer ». Ensuite, « Construire GF_Remplacements » fait le paquet de tous les remplacements."), ForeColor = Theme.Muted, Font = Theme.Small });
-            var top = new HRow { Height = 34 };
+            var top = new HRow { Height = Theme.S(34) };
             var pSexe = new Picker();
             pSexe.SetItems(["F", "M"], [L.T("Femmes"), L.T("Hommes")]);
             pSexe.Index = sexe == "M" ? 1 : 0;
@@ -378,7 +378,7 @@ public sealed partial class BuilderForm
             pMod.Changed += (_, _) => { mod = pMod.Value ?? ""; Render(); };
             top.Controls.Add(pSexe); top.Controls.Add(pMod);
             box.Controls.Add(top);
-            var opts = new HRow { Height = 26 };
+            var opts = new HRow { Height = Theme.S(26) };
             var tLib = new Toggle(L.T("Seulement les libres"), libres);
             tLib.Changed += (_, _) => { libres = tLib.Checked; Render(); };
             var tVal = new Toggle(L.T("Followers validés seulement"), valides);
@@ -400,7 +400,7 @@ public sealed partial class BuilderForm
             rows = [];
             if (shown.Count > 0)
             {
-                var acts = new HRow { Height = 34 };
+                var acts = new HRow { Height = Theme.S(34) };
                 var tAll = new FlatButton(L.T("Tout cocher"));
                 var auto = new FlatButton(L.T("Attribuer automatiquement"));
                 var clear = new FlatButton(L.T("Vider les cochés"));
@@ -419,7 +419,7 @@ public sealed partial class BuilderForm
                     pick.SetItems(["", .. list.Select(p => Str(p, "id"))], ["—", .. list.Select(p => Str(p, "nom") + (Str(p, "race") is { Length: > 0 } r ? " · " + r : ""))]);
                     pick.Index = Math.Max(0, pick.Items.IndexOf(was));
                     pick.Changed += (_, _) => { if (pick.Value is { Length: > 0 }) check.Checked = true; };
-                    var line = new HRow { Height = 34 };
+                    var line = new HRow { Height = Theme.S(34) };
                     line.Controls.Add(check); line.Controls.Add(pick);
                     box.Controls.Add(line);
                     rows.Add((n, blocked, was, check, pick));
@@ -469,7 +469,7 @@ public sealed partial class BuilderForm
                 choix[want] = Str(rows[i].N, "id"); lines.Add($"{Str(rows[i].N, "nom")} → {Name(want)}");
             }
             if (lines.Count == 0) { new MessageDialog(L.T("Remplacer des PNJ en lot"), L.T("Aucun changement.")).ShowDialog(this); return; }
-            if (new ConfirmDialog(L.T("Remplacer des PNJ en lot"), L.T("Enregistrer ces {0} changement(s) ?", lines.Count) + "\n\n" + string.Join("\n", lines.Take(12)) + (lines.Count > 12 ? "\n…" : "")) { Size = new Size(640, 420) }.ShowDialog(this) != DialogResult.OK) return;
+            if (new ConfirmDialog(L.T("Remplacer des PNJ en lot"), L.T("Enregistrer ces {0} changement(s) ?", lines.Count) + "\n\n" + string.Join("\n", lines.Take(12)) + (lines.Count > 12 ? "\n…" : "")) { Size = Theme.S(640, 420) }.ShowDialog(this) != DialogResult.OK) return;
             try
             {
                 all = (await f.Api("api/replace-batch", new JsonObject { ["choix"] = choix })).AsObject();

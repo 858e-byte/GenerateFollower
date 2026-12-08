@@ -35,13 +35,13 @@ public static class SkinGloss
 
     // ------------------------------------------------------------------ maillages
 
-    sealed record Mesh(List<System.Numerics.Vector3> Verts, List<(int A, int B, int C)> Tris, List<(double U, double V)> Uv, List<int> Ring);
+    internal sealed record Mesh(List<System.Numerics.Vector3> Verts, List<(int A, int B, int C)> Tris, List<(double U, double V)> Uv, List<int> Ring);
 
     static readonly Dictionary<string, Mesh?> meshes = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Forme d'un .nif dont la diffuse est <paramref name="diffuse"/>, et son anneau du cou : bord ouvert (sommets soudés
     /// par position) qui contient le sommet de bord le plus bas (tête) ou le plus haut (corps).</summary>
-    static Mesh? Load(string path, string diffuse, bool lowest)
+    internal static Mesh? Load(string path, string diffuse, bool lowest)
     {
         var key = path + "|" + diffuse;
         lock (meshes)
@@ -101,7 +101,7 @@ public static class SkinGloss
         foreach (var link in skin.Armature)
         {
             if (!ctx.Cache.TryResolve<IArmorAddonGetter>(link.FormKey, out var aa)) continue;
-            if (aa.Race.FormKeyNullable != race.FormKey && !aa.AdditionalRaces.Any(r => r.FormKey == race.FormKey)) continue;
+            if (!Skins.AppliesTo(ctx, skin, aa, race)) continue;   // race ou race d'armure (COTR), comme le jeu
             if (((aa.BodyTemplate?.FirstPersonFlags ?? 0) & BipedObjectFlag.Body) == 0) continue;
             var rel = (row.Female ? aa.WorldModel?.Female : aa.WorldModel?.Male)?.File?.DataRelativePath.Path;
             if (string.IsNullOrEmpty(rel) || ctx.FindMesh(rel) is not { } path) continue;
@@ -220,7 +220,8 @@ public static class SkinGloss
 
     /// <summary>Poids du fondu dans l'espace UV de la tête : 1 au raccord, 0 sur le visage ; étendu autour des îlots d'UV (le filtrage
     /// des textures lirait sinon la valeur non corrigée au bord).</summary>
-    static float[] Mask(Mesh m, int size)
+    /// <summary>Poids du fondu par sommet : 1 jusqu'à FadeStart du raccord, 0 après FadeEnd (courbe douce).</summary>
+    internal static double[] Weights(Mesh m)
     {
         var ring = m.Ring.Select(i => m.Verts[i]).ToArray();
         var weight = new double[m.Verts.Count];
@@ -231,6 +232,12 @@ public static class SkinGloss
             double t = Math.Clamp((Math.Sqrt(best) - FadeStart) / (FadeEnd - FadeStart), 0, 1);
             weight[i] = 1 - t * t * (3 - 2 * t);
         }
+        return weight;
+    }
+
+    internal static float[] Mask(Mesh m, int size)
+    {
+        var weight = Weights(m);
         var map = new float[size * size];
         var covered = new bool[size * size];
         foreach (var (a, b, c) in m.Tris)
@@ -274,7 +281,7 @@ public static class SkinGloss
         return map;
     }
 
-    static double Bilinear(float[] map, int size, double u, double v)
+    internal static double Bilinear(float[] map, int size, double u, double v)
     {
         double x = u * size - 0.5, y = v * size - 0.5;
         int x0 = (int)Math.Floor(x), y0 = (int)Math.Floor(y);

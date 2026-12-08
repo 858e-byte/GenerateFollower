@@ -1,11 +1,11 @@
-GenerateFollower 1.3.0
+GenerateFollower 1.4.1
 ======================
 
 Transforme tes presets RaceMenu (.jslot) en followers recrutables (un plugin ESL par pack), avec le visage exact
 que RaceMenu affiche chez toi. Tout se fait hors du jeu, dans le « Follower Builder ».
 
 Première version stable (V1), après les bêtas 0.9 à 0.14. Validée en jeu sur plusieurs installations (Vortex et MO2,
-3BA, HIMBO, High Poly Head, UBE, BHUNP, race Erin). Un problème chez toi ? Voir les sections 4 et 5 : ton retour aide.
+3BA, HIMBO, High Poly Head, UBE, BHUNP, race Erin, races COTR). Un problème chez toi ? Voir les sections 4 et 5 : ton retour aide.
 
 
 1. Ce qu'il faut
@@ -20,6 +20,7 @@ Première version stable (V1), après les bêtas 0.9 à 0.14. Validée en jeu su
 - Skyrim Special Edition / Anniversary Edition, avec en jeu : SKSE, RaceMenu, PapyrusUtil, UIExtensions.
 - Pour les presets UBE : UBE (UBE_AllRace.esp). Pour les races vanilla : de préférence High Poly Head.
 - Pour les presets Erin : le mod Erin Race (ErinRace.esm et son plugin SKSE), aussi nécessaire en jeu pour ces followers.
+- Pour les presets COTR (Charmers of the Reach) : COTR (COR_AllRace.esp), aussi nécessaire en jeu pour ces followers.
 - Corps BHUNP : installe aussi les pieds et les mains BHUNP (BodySlide : « BHUNP 3BBB Advanced Feet », « BHUNP 3BBB
   Advanced Hands Ver 3 »), sinon une bande noire apparaît aux chevilles avec un skin BHUNP.
 - Atouts de mods (Adamant, Ordinator…) donnés à un follower : SkyPatcher en jeu.
@@ -117,6 +118,16 @@ Combat, Sorts et atouts, Voix et vie, Finition), l'aperçu au centre qui se cadr
 suivant sans revenir à la liste (l'ancienne présentation reste accessible) ; coiffure ajoutée : donne au follower une
 coiffure ou une perruque de tes mods ; fiches de tout un pack à partager ; alerte quand une nouvelle version est
 disponible (désactivable) ; proportions RaceMenu complètes et raccord du cou des corps UBE.
+Nouveau en 1.4 : le Builder dans sa propre fenêtre (sans Edge ni WebView2), aperçu 3D désactivable ; espagnol, russe,
+chinois, japonais et coréen ; couleur de peau, statistiques fixes, tête d'un autre preset ; réparation des visages
+abîmés par l'export de RaceMenu 0.5 ; skins OSkin NG et installateurs FOMOD.
+Nouveau en 1.4.1 : races COTR (Charmers of the Reach) et autres races dont le corps passe par leur « race d'armure » :
+skin du corps, aperçu du corps entier, perruques SMP visibles ; skins « patchés COTR » (Sapphire…) reconnus ; Réglages,
+« Vider le cache » ; contrôle des têtes à la fin du build (une ligne ATTENTION si le jeu risque de refaire une tête par
+défaut, par exemple une pièce d'un mod qui n'est plus installé). Corrections : jeu figé au dialogue (expressions d'une
+barbe ou d'une coiffure qui ne vont pas avec son mesh), visage blanc de certains followers COTR, follower chauve sur les
+races COTR, erreurs « MorphNames / MorphValues » dans Papyrus.0.log, teinte et aperçu d'un ancien preset du même nom
+réutilisés, lueur des tatouages dans l'aperçu, affichage de Windows au-delà de 150 %.
 Corrections en 1.2.1 : visage figé avec une tête « SMP Head » ; noms lisibles avec un jeu ou des mods traduits (chinois, russe, japonais…), réglage « Encodage
 des textes des plugins » en secours ; fenêtre de secours plus claire quand le composant WebView2 manque (adresse à
 copier, lien d'installation) ; message clair au lieu de dossiers vides quand un preset n'a pas de tête utilisable.
@@ -165,6 +176,11 @@ ont changé de dossier (meshes\GenerateFollower\, textures\GenerateFollower\). L
   sans 3BA, UUNP, vanilla) sont détectés mais non testés.
 - Dans un même jeu, les personnages normaux ont tous le même corps (3BA OU BHUNP) : seules les races qui ont leur propre
   corps (UBE, Erin) peuvent en avoir un autre.
+- Races COTR : la tête COTR n'a pas la même disposition de texture que les têtes du jeu. Un skin ordinaire va sur le
+  corps seulement, la tête garde ses textures COTR (petit écart de teinte au cou possible). Un skin « patché COTR »
+  (Sapphire's Skin 3BA-Patched CotR…) habille aussi la tête.
+- Une pièce de tête que RaceMenu n'exporte pas (souvent un mod dont le mesh ne va pas avec ses expressions) manque à la
+  tête : la fiche et le contrôle du build le signalent ; choisis une autre pièce dans RaceMenu et refais « Export Head ».
 - Plus de fenêtre de console : une petite fenêtre de chargement s'affiche, puis le Builder. Le journal du lancement est
   dans work\app.log (ou %LOCALAPPDATA%\GenerateFollower\app.log). Les rapports de build restent en français.
 

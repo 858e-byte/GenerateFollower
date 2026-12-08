@@ -49,19 +49,20 @@ public sealed partial class BuilderForm : Form
         loading = new LoadingBar(() => busy.Count > 0);
         Text = $"Follower Builder - GenerateFollower {SupportReport.Version}";
         BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.Body;
-        Size = new Size(1500, 880); MinimumSize = new Size(1100, 600); StartPosition = FormStartPosition.CenterScreen;
+        // à l'échelle de l'affichage, mais jamais plus grande que l'écran (portable 1080p à 150 % : 2250 px de large sinon)
+        MinimumSize = Theme.Fit(Theme.S(1100, 600)); Size = Theme.Fit(Theme.S(1500, 880)); StartPosition = FormStartPosition.CenterScreen;
         Icon = AppIcon();
 
         // barre du haut
-        var top = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Theme.Panel, Padding = new Padding(14, 10, 14, 10) };
-        var title = new Label { Text = "Follower Builder", Font = Theme.Title, ForeColor = Theme.Text, AutoSize = true, Location = new Point(14, 14) };
+        var top = new Panel { Dock = DockStyle.Top, Height = Theme.S(54), BackColor = Theme.Panel, Padding = Theme.S(14, 10, 14, 10) };
+        var title = new Label { Text = "Follower Builder", Font = Theme.Title, ForeColor = Theme.Text, AutoSize = true, Location = new Point(Theme.S(14), Theme.S(14)) };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, BackColor = Theme.Panel, WrapContents = false };
-        var tools = new FlatButton(L.T("Outils") + " ▾") { Width = 110 };
-        var packs = new FlatButton(L.T("Mes packs")) { Width = 110 };
-        var prereq = new FlatButton(L.T("Prérequis")) { Width = 110 };
-        var batch = new FlatButton(L.T("Plusieurs followers")) { Width = 170 };
-        buildPack.Width = 250;
-        foreach (var b in new Control[] { buildPack, tools, packs, batch, prereq }) { b.Margin = new Padding(6, 0, 0, 0); bar.Controls.Add(b); }
+        var tools = new FlatButton(L.T("Outils") + " ▾") { Width = Theme.S(110) };
+        var packs = new FlatButton(L.T("Mes packs")) { Width = Theme.S(110) };
+        var prereq = new FlatButton(L.T("Prérequis")) { Width = Theme.S(110) };
+        var batch = new FlatButton(L.T("Plusieurs followers")) { Width = Theme.S(170) };
+        buildPack.Width = Theme.S(250);
+        foreach (var b in new Control[] { buildPack, tools, packs, batch, prereq }) { b.Margin = Theme.S(6, 0, 0, 0); bar.Controls.Add(b); }
         top.Controls.Add(bar); top.Controls.Add(title);
         tools.Click += (_, _) => ToolsMenu(tools);
         batch.Click += async (_, _) => await OpenBatch();
@@ -71,19 +72,19 @@ public sealed partial class BuilderForm : Form
         buildPack.Click += async (_, _) => await BuildPack();
 
         // liste à gauche
-        var left = new Panel { Dock = DockStyle.Left, Width = 380, BackColor = Theme.Panel, Padding = new Padding(12, 10, 8, 10) };
+        var left = new Panel { Dock = DockStyle.Left, Width = Theme.S(380), BackColor = Theme.Panel, Padding = Theme.S(12, 10, 8, 10) };
         var filters = new VStack { Dock = DockStyle.Top, Gap = 8, BackColor = Theme.Panel };
-        var row = new HRow { Height = 32 };
-        fStatus.Height = fVerdict.Height = fCat.Height = 32;
+        var row = new HRow { Height = Theme.S(32) };
+        fStatus.Height = fVerdict.Height = fCat.Height = Theme.S(32);
         fStatus.SetItems(["", "avoir", "valide", "rejete", "exclu"], [L.T("Tous les statuts"), L.T("à voir"), L.T("validé"), L.T("rejeté"), L.T("exclu")]);
         fVerdict.SetItems(["", "vert", "orange", "rouge", "export", "aucun"],
             [L.T("Tous les verdicts"), L.T("Prêt (vert)"), L.T("Défauts (orange)"), L.T("Ne passera pas (rouge)"), L.T("Sans export (bleu)"), L.T("Pas vérifié")]);
         fStatus.Index = 0; fVerdict.Index = 0;
         row.Controls.Add(fStatus); row.Controls.Add(fVerdict);
-        counts.ForeColor = Theme.Muted; counts.AutoSize = false; counts.Height = 20; counts.Font = Theme.Small;
+        counts.ForeColor = Theme.Muted; counts.AutoSize = false; counts.Height = Theme.S(20); counts.Font = Theme.Small;
         filters.Controls.Add(search); filters.Controls.Add(row); filters.Controls.Add(fCat); filters.Controls.Add(counts);
         list.Dock = DockStyle.Fill; list.BorderStyle = BorderStyle.None; list.BackColor = Theme.Panel; list.ForeColor = Theme.Text;
-        list.DrawMode = DrawMode.OwnerDrawFixed; list.ItemHeight = 46; list.IntegralHeight = false;
+        list.DrawMode = DrawMode.OwnerDrawFixed; list.ItemHeight = Theme.S(46); list.IntegralHeight = false;
         list.DrawItem += DrawPreset;
         list.SelectedIndexChanged += async (_, _) => { if (list.SelectedIndex >= 0 && list.SelectedIndex < shown.Count) await Select(Str(shown[list.SelectedIndex], "id")); };
         left.Controls.Add(list); left.Controls.Add(filters);
@@ -91,9 +92,9 @@ public sealed partial class BuilderForm : Form
         fStatus.Changed += (_, _) => Fill(); fVerdict.Changed += (_, _) => Fill(); fCat.Changed += (_, _) => Fill();
 
         // vue 3D au centre : barre (cheveux, cadrages), vue, ligne d'état
-        var viewHost = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Padding = new Padding(10, 10, 4, 10) };
+        var viewHost = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Padding = Theme.S(10, 10, 4, 10) };
         // barre sur deux lignes si la vue est étroite (cases, puis cadrages)
-        viewBar = new FlowLayoutPanel { Visible = use3D, Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Bg, WrapContents = true, Padding = new Padding(0, 2, 0, 6) };
+        viewBar = new FlowLayoutPanel { Visible = use3D, Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Bg, WrapContents = true, Padding = Theme.S(0, 2, 0, 6) };
         hair.Changed += (_, _) => view.HairOn = hair.Checked;
         relief.Changed += (_, _) => view.ReliefOn = relief.Checked;
         makeup.Changed += (_, _) => view.OverlaysOn = makeup.Checked;
@@ -104,26 +105,37 @@ public sealed partial class BuilderForm : Form
         outfit.Visible = pose.Visible = false;
         foreach (var t in new[] { hair, relief, makeup, compare, bodyOn, outfit, pose })
         {
-            t.Width = TextRenderer.MeasureText(t.Text, Theme.Body).Width + 34; t.Margin = new Padding(2, 4, 8, 0);
+            t.Width = TextRenderer.MeasureText(t.Text, Theme.Body).Width + Theme.S(34); t.Margin = Theme.S(2, 4, 8, 0);
             viewBar.Controls.Add(t);
         }
         foreach (var (label, v) in new[] { (L.T("Face"), "front"), (L.T("Trois-quarts"), "three"), (L.T("Profil"), "side") })
         {
-            var b = new FlatButton(label) { Width = 92, Height = 30, Margin = new Padding(0, 0, 6, 0) };
+            var b = new FlatButton(label) { Width = Theme.S(92), Height = Theme.S(30), Margin = Theme.S(0, 0, 6, 0) };
             b.Click += (_, _) => view.SetView(v);
             viewBar.Controls.Add(b);
         }
-        viewStatus.Dock = DockStyle.Bottom; viewStatus.Height = 22; viewStatus.ForeColor = Theme.Muted; viewStatus.Font = Theme.Small;
-        viewStatus.BackColor = Theme.Bg; viewStatus.Padding = new Padding(2, 4, 0, 0);
+        viewStatus.Dock = DockStyle.Bottom; viewStatus.Height = Theme.S(22); viewStatus.ForeColor = Theme.Muted; viewStatus.Font = Theme.Small;
+        viewStatus.BackColor = Theme.Bg; viewStatus.Padding = Theme.S(2, 4, 0, 0);
         view.StatusChanged += t => viewStatus.Text = t;
         viewHost.Controls.Add(view); viewHost.Controls.Add(viewBar); viewHost.Controls.Add(viewStatus);
 
         // fiche à droite
-        right.Dock = DockStyle.Right; right.Width = 560; right.AutoScroll = true; right.BackColor = Theme.Bg; right.Padding = new Padding(8, 14, 18, 14);
-        status.Dock = DockStyle.Bottom; status.Height = 24; status.BackColor = Theme.Panel; status.ForeColor = Theme.Muted;
-        status.Font = Theme.Small; status.Padding = new Padding(12, 4, 0, 0);
+        right.Dock = DockStyle.Right; right.Width = Theme.S(560); right.AutoScroll = true; right.BackColor = Theme.Bg; right.Padding = Theme.S(8, 14, 18, 14);
+        status.Dock = DockStyle.Bottom; status.Height = Theme.S(24); status.BackColor = Theme.Panel; status.ForeColor = Theme.Muted;
+        status.Font = Theme.Small; status.Padding = Theme.S(12, 4, 0, 0);
         // barre de chargement juste au-dessus de la barre d'état (ajoutée avant elle : placée à l'intérieur)
         Controls.Add(viewHost); Controls.Add(right); Controls.Add(left); Controls.Add(top); Controls.Add(loading); Controls.Add(status);
+        // liste et fiche de largeur fixe : sur une fenêtre étroite pour l'échelle (petit écran à 150-200 %), l'aperçu 3D
+        // n'avait plus que quelques pixels. Sous 30 % de la largeur pour lui, les deux panneaux rétrécissent en proportion.
+        void FitPanels()
+        {
+            int w = ClientSize.Width, l = Theme.S(380), r = Theme.S(560);
+            if (w <= 0) return;
+            double f = w - l - r < w * 0.30 ? Math.Max(0.5, w * 0.70 / (l + r)) : 1;
+            left.Width = (int)(l * f); right.Width = (int)(r * f);
+        }
+        Resize += (_, _) => FitPanels();
+        FitPanels();
         Empty(L.T("Choisis un preset dans la liste."));
         Load += async (_, _) => { Theme.DarkTitle(this); Theme.DarkScroll(list); Theme.DarkScroll(right); viewBar.Visible = view.Active; viewStatus.Text = view.Use3D ? view.GlError ?? view.GlInfo : L.T("Aperçu 3D désactivé (Réglages)."); await LoadList(); };
     }
@@ -408,19 +420,20 @@ public sealed partial class BuilderForm : Form
         bool sel = (e.State & DrawItemState.Selected) != 0;
         var r = e.Bounds;
         g.FillRectangle(new SolidBrush(Theme.Panel), r);
-        if (sel) Theme.Box(g, new Rectangle(r.X + 1, r.Y + 2, r.Width - 4, r.Height - 4), Theme.Card, Theme.Accent, 7);
+        int S(int v) => Theme.S(v);
+        if (sel) Theme.Box(g, new Rectangle(r.X + S(1), r.Y + S(2), r.Width - S(4), r.Height - S(4)), Theme.Card, Theme.Accent, 7);
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        using (var b = new SolidBrush(VerdictColor(VerdictOf(p)))) g.FillEllipse(b, r.X + 10, r.Y + 11, 10, 10);
+        using (var b = new SolidBrush(VerdictColor(VerdictOf(p)))) g.FillEllipse(b, r.X + S(10), r.Y + S(11), S(10), S(10));
         var st = StatusOf(p);
         var badge = st switch { "valide" => L.T("validé"), "rejete" => L.T("rejeté"), "exclu" => L.T("exclu"), _ => L.T("à voir") };
-        var bw = TextRenderer.MeasureText(badge, Theme.Small).Width + 12;
-        var br = new Rectangle(r.Right - bw - 10, r.Y + 8, bw, 18);
+        var bw = TextRenderer.MeasureText(badge, Theme.Small).Width + S(12);
+        var br = new Rectangle(r.Right - bw - S(10), r.Y + S(8), bw, S(18));
         Theme.Box(g, br, st == "valide" ? Theme.Mix(Theme.Panel, Theme.Ok, 0.35) : st == "rejete" ? Theme.Mix(Theme.Panel, Theme.Err, 0.35) : Theme.Field, Color.Empty, 9);
         TextRenderer.DrawText(g, badge, Theme.Small, br, Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        TextRenderer.DrawText(g, Str(p, "nom"), Theme.Bold, new Rectangle(r.X + 28, r.Y + 6, r.Width - bw - 46, 20), Theme.Text,
+        TextRenderer.DrawText(g, Str(p, "nom"), Theme.Bold, new Rectangle(r.X + S(28), r.Y + S(6), r.Width - bw - S(46), S(20)), Theme.Text,
             TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         var sub = Str(p, "categorie") + " · " + Str(p, "race") + (p["tete"] is JsonValue t && t.TryGetValue<bool>(out var hasHead) && !hasHead ? " · " + L.T("pas de tête") : "");
-        TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(r.X + 28, r.Y + 26, r.Width - 40, 16), Theme.Muted,
+        TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(r.X + S(28), r.Y + S(26), r.Width - S(40), S(16)), Theme.Muted,
             TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
     }
 
@@ -429,7 +442,7 @@ public sealed partial class BuilderForm : Form
     void Empty(string text)
     {
         right.Controls.Clear();
-        right.Controls.Add(new Label { Text = text, ForeColor = Theme.Muted, AutoSize = true, Location = new Point(20, 20) });
+        right.Controls.Add(new Label { Text = text, ForeColor = Theme.Muted, AutoSize = true, Location = new Point(Theme.S(20), Theme.S(20)) });
     }
 
     async Task Select(string id)
@@ -494,8 +507,8 @@ public sealed partial class BuilderForm : Form
         Redraw(right, false);   // fiche reconstruite sans clignoter (dessinée une fois à la fin)
         var p = presets.OfType<JsonObject>().FirstOrDefault(x => Str(x, "id") == current);
         var card = VStack.MakeCard();
-        card.Width = Math.Max(400, right.ClientSize.Width - 40);
-        card.Location = new Point(18, 14);
+        card.Width = Math.Max(Theme.S(300), right.ClientSize.Width - Theme.S(40));
+        card.Location = new Point(Theme.S(18), Theme.S(14));
         var name = new TextLabel { Text = Str(info, "nom"), Font = Theme.Title };
         card.Controls.Add(name);
         var meta = $"{Str(info, "preset")}\n{Str(info, "race")} · {Str(info, "sexe")}" +
@@ -536,7 +549,7 @@ public sealed partial class BuilderForm : Form
         // Location d'un enfant d'un panneau défilé = position à l'écran : (18, 14) seul posait la nouvelle fiche en haut
         // de la partie visible, donc on voyait son début après chaque choix, alors que la barre restait en bas (18/11,
         // reproduit avec de vrais clics) ; décalage de défilement courant ajouté, la fiche reste à sa place dans le contenu
-        card.Location = new Point(18 + right.AutoScrollPosition.X, 14 + right.AutoScrollPosition.Y);
+        card.Location = new Point(Theme.S(18) + right.AutoScrollPosition.X, Theme.S(14) + right.AutoScrollPosition.Y);
         right.Controls.Add(card);
         right.ResumeLayout();
         if (keepScroll)
@@ -561,7 +574,7 @@ public sealed partial class BuilderForm : Form
 
     void ResizeCard(object? sender, EventArgs e)
     {
-        if (right.Controls.Count > 0 && right.Controls[0] is VStack v) v.Width = Math.Max(400, right.ClientSize.Width - 40);
+        if (right.Controls.Count > 0 && right.Controls[0] is VStack v) v.Width = Math.Max(Theme.S(300), right.ClientSize.Width - Theme.S(40));
     }
 
     async Task Validate(string st, string note)
@@ -611,7 +624,7 @@ public sealed partial class BuilderForm : Form
         Add(L.T("Réglages"), ShowSettings);
         Add(L.T("Ouvrir dans l'ancienne interface"), () => { openWeb(); return Task.CompletedTask; });
         menu.Closed += (_, _) => BeginInvoke(new Action(menu.Dispose));
-        menu.Show(anchor, new Point(0, anchor.Height + 2));
+        menu.Show(anchor, new Point(0, anchor.Height + Theme.S(2)));
     }
 
     async Task Rescan()
@@ -680,11 +693,11 @@ static class AppIconStore
 sealed class VerdictBox : Painted
 {
     readonly Color color;
-    public VerdictBox(string text, Color color) { Text = text; this.color = color; Height = 40; }
+    public VerdictBox(string text, Color color) { Text = text; this.color = color; Height = Theme.S(40); }
     protected override void OnPaint(PaintEventArgs e)
     {
         Theme.Box(e.Graphics, ClientRectangle, Theme.Mix(Theme.Card, color, 0.22), color, 8);
-        TextRenderer.DrawText(e.Graphics, Text, Theme.Bold, new Rectangle(12, 0, Width - 24, Height), Theme.Text,
+        TextRenderer.DrawText(e.Graphics, Text, Theme.Bold, new Rectangle(Theme.S(12), 0, Width - Theme.S(24), Height), Theme.Text,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
     }
 }
@@ -692,18 +705,18 @@ sealed class VerdictBox : Painted
 /// <summary>Fenêtre de dialogue sombre (titre, texte défilant, OK).</summary>
 class DarkDialog : Form
 {
-    protected readonly Panel Body = new() { Dock = DockStyle.Fill, Padding = new Padding(16), BackColor = Theme.Bg };
-    protected readonly FlowLayoutPanel Buttons = new() { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(12, 9, 12, 9), BackColor = Theme.Panel };
+    protected readonly Panel Body = new() { Dock = DockStyle.Fill, Padding = new Padding(Theme.S(16)), BackColor = Theme.Bg };
+    protected readonly FlowLayoutPanel Buttons = new() { Dock = DockStyle.Bottom, Height = Theme.S(52), FlowDirection = FlowDirection.RightToLeft, Padding = Theme.S(12, 9, 12, 9), BackColor = Theme.Panel };
     public DarkDialog(string title, Size size)
     {
-        Text = title; BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.Body; Size = size; Icon = AppIconStore.Get();
+        Text = title; BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.Body; Size = Theme.Fit(size); Icon = AppIconStore.Get();
         StartPosition = FormStartPosition.CenterParent; MinimizeBox = false; ShowInTaskbar = false;
         Controls.Add(Body); Controls.Add(Buttons);
         Load += (_, _) => Theme.DarkTitle(this);
     }
     protected FlatButton AddButton(string text, DialogResult result, bool primary = false)
     {
-        var b = new FlatButton(text) { Width = 140, Primary = primary, Margin = new Padding(8, 0, 0, 0) };
+        var b = new FlatButton(text) { Width = Theme.S(140), Primary = primary, Margin = Theme.S(8, 0, 0, 0) };
         b.Click += (_, _) => { DialogResult = result; Close(); };
         Buttons.Controls.Add(b);
         return b;
@@ -712,7 +725,7 @@ class DarkDialog : Form
 
 sealed class MessageDialog : DarkDialog
 {
-    public MessageDialog(string title, string body) : base(title, new Size(720, 480))
+    public MessageDialog(string title, string body) : base(title, Theme.S(720, 480))
     {
         var box = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, BorderStyle = BorderStyle.None,
             BackColor = Theme.Bg, ForeColor = Theme.Text, Font = Theme.Body, Text = body.Replace("\r\n", "\n").Replace("\n", "\r\n") };
@@ -728,7 +741,7 @@ sealed class AskPack : DarkDialog
     readonly Toggle power = new(L.T("Pouvoir d'invocation dans le pack"), true);
     public string PackName => name.Box.Text.Trim().Length > 0 ? name.Box.Text.Trim() : "FollowerPack";
     public bool Power => power.Checked;
-    public AskPack(int count) : base(L.T("Construire un pack des validés"), new Size(520, 260))
+    public AskPack(int count) : base(L.T("Construire un pack des validés"), Theme.S(520, 260))
     {
         var v = new VStack { Dock = DockStyle.Top, BackColor = Theme.Bg, Gap = 10 };
         v.Controls.Add(new TextLabel { Text = L.T("{0} follower(s) validé(s) seront dans le pack.", count), ForeColor = Theme.Muted });
@@ -780,7 +793,7 @@ sealed class LoadingBar : Control
     public LoadingBar(Func<bool> busy)
     {
         this.busy = busy;
-        Dock = DockStyle.Bottom; Height = 3; BackColor = Theme.Panel;
+        Dock = DockStyle.Bottom; Height = Theme.S(3); BackColor = Theme.Panel;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         timer.Tick += (_, _) =>
         {
@@ -797,7 +810,7 @@ sealed class LoadingBar : Control
     {
         e.Graphics.Clear(Theme.Panel);
         if (!shown || Width <= 0) return;
-        int seg = Math.Max(60, Width / 4);
+        int seg = Math.Max(Theme.S(60), Width / 4);
         double t = clock.ElapsedMilliseconds % 1400 / 1400.0;
         int x = (int)(t * (Width + seg)) - seg;
         using var b = new SolidBrush(Theme.Accent);

@@ -189,7 +189,7 @@ public sealed partial class BuilderForm
             var cur = archs.FirstOrDefault(a => Str(a, "id") == Str(opts["choix"], "archetype"));
             card.Controls.Add(H2(L.T("Archétype")));
             var pick = GroupedPicker(archs, L.T("Choisir un archétype…"), "");
-            var apply = new FlatButton(L.T("Appliquer")) { Width = 120 };
+            var apply = new FlatButton(L.T("Appliquer")) { Width = Theme.S(120) };
             card.Controls.Add(new FixedEndRow(pick, apply));
             const string keep = "Règle d'un coup style de combat, classe, tenue, armes, sorts et atouts (modifiables ensuite). La voix, le niveau, le comportement, la taille et le mariage ne changent pas.";
             var desc = Muted((cur != null ? L.T("Dernier archétype appliqué : {0}", Str(cur, "nom")) + "\n" : "") + L.T(keep));
@@ -600,7 +600,7 @@ public sealed partial class BuilderForm
     /// <summary>Filtre de mod + recherche par nom (attente de 250 ms après la frappe).</summary>
     Control SearchRow(string mod, string q, string hint, Action<string, string> changed)
     {
-        var row = new HRow { Height = 34 };
+        var row = new HRow { Height = Theme.S(34) };
         var fMod = new Field(L.T("Mod : tape une partie du nom (vide = tous les mods)"));
         var fQ = new Field(hint);
         fMod.Box.Text = mod; fQ.Box.Text = q;
@@ -682,7 +682,7 @@ sealed class TabStrip : Painted
     public TabStrip(List<(string, string)> items, string selected)
     {
         this.items = items; this.selected = selected;
-        Font = Theme.Small; Height = 30; Cursor = Cursors.Hand;
+        Font = Theme.Small; Height = Theme.S(30); Cursor = Cursors.Hand;
     }
 
     int Arrange(int width)
@@ -691,24 +691,24 @@ sealed class TabStrip : Painted
         int x = 0, y = 0;
         foreach (var (_, label) in items)
         {
-            int w = TextRenderer.MeasureText(label, Font).Width + 20;
-            if (x > 0 && x + w > width) { x = 0; y += 32; }
-            rects.Add(new Rectangle(x, y, w, 28));
-            x += w + 6;
+            int w = TextRenderer.MeasureText(label, Font).Width + Theme.S(20);
+            if (x > 0 && x + w > width) { x = 0; y += Theme.S(32); }
+            rects.Add(new Rectangle(x, y, w, Theme.S(28)));
+            x += w + Theme.S(6);
         }
-        return y + 30;
+        return y + Theme.S(30);
     }
 
     protected override void OnSizeChanged(EventArgs e)
     {
         base.OnSizeChanged(e);
-        int h = Arrange(Math.Max(100, Width));
+        int h = Arrange(Math.Max(Theme.S(100), Width));
         if (h != Height) Height = h;
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
-        if (rects.Count != items.Count) Arrange(Math.Max(100, Width));
+        if (rects.Count != items.Count) Arrange(Math.Max(Theme.S(100), Width));
         for (int i = 0; i < items.Count; i++)
         {
             bool on = items[i].Key == selected;
@@ -766,7 +766,7 @@ sealed class FoldHeader : Painted
 {
     readonly Func<string> title;
     public bool Open;
-    public FoldHeader(Func<string> title) { this.title = title; Height = 26; Cursor = Cursors.Hand; Font = Theme.Bold; }
+    public FoldHeader(Func<string> title) { this.title = title; Height = Theme.S(26); Cursor = Cursors.Hand; Font = Theme.Bold; }
     protected override void OnPaint(PaintEventArgs e)
     {
         TextRenderer.DrawText(e.Graphics, (Open ? "▾  " : "▸  ") + title(), Font, ClientRectangle, Theme.Text,
@@ -781,13 +781,13 @@ sealed class FixedEndRow : Panel
     public FixedEndRow(Control main, Control end)
     {
         this.main = main; this.end = end;
-        Height = 34; BackColor = Theme.Card;
+        Height = Theme.S(34); BackColor = Theme.Card;
         Controls.Add(main); Controls.Add(end);
     }
     protected override void OnLayout(LayoutEventArgs e)
     {
         int ew = end.Width;
-        main.SetBounds(0, 0, Math.Max(50, Width - ew - 6), Height);
+        main.SetBounds(0, 0, Math.Max(Theme.S(50), Width - ew - Theme.S(6)), Height);
         end.SetBounds(Width - ew, 0, ew, Height);
     }
 }
@@ -795,7 +795,7 @@ sealed class FixedEndRow : Panel
 /// <summary>Question Oui / Annuler (remplace le confirm() de la page).</summary>
 sealed class ConfirmDialog : DarkDialog
 {
-    public ConfirmDialog(string title, string question) : base(title, new Size(560, 220))
+    public ConfirmDialog(string title, string question) : base(title, Theme.S(560, 220))
     {
         Body.Controls.Add(new TextLabel { Text = question, Dock = DockStyle.Fill });
         AddButton(L.T("Annuler"), DialogResult.Cancel);
@@ -812,18 +812,18 @@ sealed class ChosenRow : Panel
     {
         BackColor = Theme.Card;
         label = new TextLabel { Text = mark + text, ForeColor = color, Font = Theme.Small };
-        button = new FlatButton(action) { Height = 28 };
+        button = new FlatButton(action) { Height = Theme.S(28) };
         button.Click += async (_, _) => { button.Enabled = false; await onClick(); };
         Controls.Add(label); Controls.Add(button);
-        Height = 34;
+        Height = Theme.S(34);
     }
     public void SetEnabled(bool on) => button.Enabled = on;
     protected override void OnLayout(LayoutEventArgs e)
     {
-        int bw = 90;
-        int h = Math.Max(30, label.Need(Math.Max(50, Width - bw - 10)));
-        label.SetBounds(0, 0, Math.Max(50, Width - bw - 10), h);
-        button.SetBounds(Width - bw, 0, bw, 28);
+        int bw = Theme.S(90);
+        int h = Math.Max(Theme.S(30), label.Need(Math.Max(Theme.S(50), Width - bw - Theme.S(10))));
+        label.SetBounds(0, 0, Math.Max(Theme.S(50), Width - bw - Theme.S(10)), h);
+        button.SetBounds(Width - bw, 0, bw, Theme.S(28));
         if (Height != h) Height = h;
     }
 }

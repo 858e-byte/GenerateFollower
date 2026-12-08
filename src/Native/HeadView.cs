@@ -40,6 +40,7 @@ sealed class HeadView : Control
         public float[] Color = { 1, 1, 1 };
         public float AlphaTest;
         public bool Blend, Face, Eye, Missing, Body, Hair;
+        public float[] Glow;            // lueur d'un overlay (couleur émissive × intensité, NiOverride 0 et 1), en linéaire
         public float[] Tone;            // peau du corps (shader Skin Tint) : couleur de peau du PNJ (QNAM), même calcul que la teinte du visage
         public uint Src = GL.SRC_ALPHA, Dst = GL.ONE_MINUS_SRC_ALPHA;
         public double[] Mid = new double[3], Lo, Hi;
@@ -103,7 +104,7 @@ sealed class HeadView : Control
 
     IntPtr hdc, ctx;
     uint prog;
-    int uMvp, uTex, uHasTex, uTint, uHasTint, uColor, uAlphaTest, uRough, uKey, uKeyDir, uRimDir, uCam, uNmap, uNmapMode, uOpacity, uOffset, uTone;
+    int uMvp, uTex, uHasTex, uTint, uHasTint, uColor, uAlphaTest, uRough, uKey, uKeyDir, uRimDir, uCam, uNmap, uNmapMode, uOpacity, uOffset, uTone, uGlow;
     [DllImport("opengl32.dll")] static extern void glPolygonOffset(float factor, float units);
     const uint POLYGON_OFFSET_FILL = 0x8037;
     double[] refOffset = { 0, 0, 0 };
@@ -234,7 +235,7 @@ void main() { vN = aNor; vUv = aUv; vT = aTan; vW = aPos + uOffset; gl_Position 
     const string FS = @"#version 120
 uniform sampler2D uTex; uniform int uHasTex; uniform sampler2D uTint; uniform int uHasTint;
 uniform vec3 uColor; uniform float uAlphaTest; uniform float uRough; uniform float uOpacity;
-uniform sampler2D uNmap; uniform int uNmapMode; uniform vec3 uTone;
+uniform sampler2D uNmap; uniform int uNmapMode; uniform vec3 uTone; uniform vec3 uGlow;
 uniform float uKey; uniform vec3 uKeyDir; uniform vec3 uRimDir; uniform vec3 uCam;
 varying vec3 vN; varying vec2 vUv; varying vec3 vW; varying vec4 vT;
 const float PI = 3.14159265;
@@ -284,6 +285,8 @@ void main() {
   vec3 rim = lin(vec3(0.749, 0.831, 1.0)) * 0.5;
   float d1 = max(dot(n, l1), 0.0), d2 = max(dot(n, l2), 0.0);
   vec3 col = alb / PI * (hemi + vec3(uKey) * d1 + rim * d2) + ggx(n, v, l1, a) * uKey * d1 + ggx(n, v, l2, a) * rim * d2;
+  // lueur (overlays lumineux) : ajoutée après l'éclairage, comme l'émission du jeu ; la forme reste celle de la texture (alpha)
+  col += uGlow;
   gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), t.a * uOpacity);
 }";
 
@@ -310,7 +313,7 @@ void main() {
         int U(string n) => GL.glGetUniformLocation(prog, n);
         uMvp = U("uMvp"); uTex = U("uTex"); uHasTex = U("uHasTex"); uTint = U("uTint"); uHasTint = U("uHasTint"); uColor = U("uColor");
         uAlphaTest = U("uAlphaTest"); uRough = U("uRough"); uKey = U("uKey"); uKeyDir = U("uKeyDir"); uRimDir = U("uRimDir"); uCam = U("uCam");
-        uNmap = U("uNmap"); uNmapMode = U("uNmapMode"); uOpacity = U("uOpacity"); uOffset = U("uOffset"); uTone = U("uTone");
+        uNmap = U("uNmap"); uNmapMode = U("uNmapMode"); uOpacity = U("uOpacity"); uOffset = U("uOffset"); uTone = U("uTone"); uGlow = U("uGlow");
     }
 
     // ---------------- chargement ----------------
@@ -455,7 +458,7 @@ void main() {
     void PaintSummary(Graphics g)
     {
         g.Clear(BackColor);
-        int w = Math.Max(60, ClientSize.Width - 60);
+        int w = Math.Max(Theme.S(60), ClientSize.Width - Theme.S(60));
         var parts = new List<(string Text, Font Font, Color Color, int Gap)>();
         if (Caption.Length > 0)
         {
@@ -472,12 +475,12 @@ void main() {
         else parts.Add((L.T("Aperçu 3D désactivé (Réglages)."), Theme.Small, Theme.Muted, 0));
         const TextFormatFlags flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
         int H((string Text, Font Font, Color Color, int Gap) p) => TextRenderer.MeasureText(g, p.Text, p.Font, new Size(w, int.MaxValue), flags).Height;
-        int y = Math.Max(10, (ClientSize.Height - parts.Sum(p => H(p) + p.Gap)) / 2);
+        int y = Math.Max(Theme.S(10), (ClientSize.Height - parts.Sum(p => H(p) + Theme.S(p.Gap))) / 2);
         foreach (var p in parts)
         {
             int h = H(p);
             TextRenderer.DrawText(g, p.Text, p.Font, new Rectangle((ClientSize.Width - w) / 2, y, w, h), p.Color, flags);
-            y += h + p.Gap;
+            y += h + Theme.S(p.Gap);
         }
     }
 
@@ -579,7 +582,10 @@ void main() {
         {
             var p = new Part { Name = S(s, "name"), Face = (int?)s["shader"] == 4 };
             Material(p, s);
-            p.Diffuse = s == tintTarget && skinFace != null ? skinFace : "api/texture?path=" + Uri.EscapeDataString(S(s, "diffuse"));
+            // tête COTR (textures\!COR…) : le visage du skin n'est pas fait pour sa disposition de texture, le build la garde (Skins.Apply)
+            bool cotrHead = S(s, "diffuse").Replace('/', '\\').TrimStart('\\') is var dp && (dp.StartsWith("!cor", StringComparison.OrdinalIgnoreCase)
+                || dp.StartsWith(@"textures\!cor", StringComparison.OrdinalIgnoreCase));
+            p.Diffuse = s == tintTarget && skinFace != null && !cotrHead ? skinFace : "api/texture?path=" + Uri.EscapeDataString(S(s, "diffuse"));
             urls.Add(p.Diffuse);
             if (S(s, "normal") is { Length: > 0 } nm) { p.Normal = "api/texture?path=" + Uri.EscapeDataString(nm); p.Msn = B(s, "msn"); urls.Add(p.Normal); }
             if (s == tintTarget)
@@ -619,6 +625,9 @@ void main() {
             Diffuse = "api/texture?path=" + Uri.EscapeDataString(S(l, "tex")),
             Opacity = l["alpha"] is JsonValue av && av.TryGetValue<double>(out var a) ? (float)a : 1f };
         if (l["color"] is JsonValue cv && cv.TryGetValue<int>(out var c)) o.Color = new[] { ((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f };
+        // lueur : couleur émissive (sRGB -> linéaire) × intensité, comme le jeu ; une peinture à couleur noire n'est visible que par elle
+        if (l["glow"] is JsonValue gv && gv.TryGetValue<int>(out var gc) && l["glowMult"] is JsonValue mv && mv.TryGetValue<double>(out var gm))
+            o.Glow = new[] { (gc >> 16) & 255, (gc >> 8) & 255, gc & 255 }.Select(x => (float)(Math.Pow(x / 255.0, 2.2) * gm)).ToArray();
         o.Mid = baseP.Mid; o.Lo = baseP.Lo; o.Hi = baseP.Hi;
         return o;
     }
@@ -1162,6 +1171,7 @@ void main() {
         GL.glUniform1i(uHasTint, m.TintTex != 0 ? 1 : m.P.Tone != null ? 2 : 0);
         if (m.P.Tone != null) GL.glUniform3f(uTone, m.P.Tone[0], m.P.Tone[1], m.P.Tone[2]);
         GL.glUniform3f(uColor, m.P.Color[0], m.P.Color[1], m.P.Color[2]);
+        if (m.P.Glow != null) GL.glUniform3f(uGlow, m.P.Glow[0], m.P.Glow[1], m.P.Glow[2]); else GL.glUniform3f(uGlow, 0f, 0f, 0f);
         GL.glUniform1f(uAlphaTest, m.P.AlphaTest);
         GL.glUniform1f(uRough, m.P.Face ? 0.62f : 0.8f);
         GL.glBindBuffer(GL.ARRAY_BUFFER, m.Vbo);

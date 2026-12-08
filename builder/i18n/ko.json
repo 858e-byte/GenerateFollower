@@ -1313,5 +1313,21 @@
  "Non : pas de vue 3D de la tête ni du corps, pour les cartes graphiques avec peu de mémoire vidéo ou quand Skyrim tourne à côté. Le reste du Builder fonctionne pareil et les packs construits sont identiques.": "아니요: 머리와 몸의 3D 보기 없음. 비디오 메모리가 적은 그래픽 카드나 Skyrim을 함께 실행할 때 사용하세요. Builder의 나머지는 똑같이 작동하고 만들어지는 팩도 동일합니다.",
  "Aperçu 3D désactivé (Réglages).": "3D 미리보기 꺼짐(설정).",
  "Tu peux désactiver l'aperçu 3D dans les Réglages ; le reste du Builder marche pareil.": "설정에서 3D 미리보기를 끌 수 있습니다. Builder의 나머지는 똑같이 작동합니다.",
- "Taille : {0}": "키: {0}"
+ "Taille : {0}": "키: {0}",
+ "ATTENTION {0}  overlays au-delà du nombre réglé dans skee64.ini (iNumOverlays), absents du follower : {1}": "경고 {0}  skee64.ini에 설정된 수(iNumOverlays)를 넘는 overlay는 동료에게 없습니다: {1}",
+ "Cache vidé : {0} fichiers ({1} Mo), {2} en cours d'utilisation laissés": "캐시 삭제됨: 파일 {0}개 ({1} MB), 사용 중인 {2}개는 남김",
+ "Cache vidé : {0} fichiers ({1} Mo).": "캐시 삭제됨: 파일 {0}개 ({1} MB).",
+ "{0} fichiers en cours d'utilisation n'ont pas pu être supprimés.": "사용 중인 파일 {0}개는 삭제할 수 없었습니다.",
+ "Les têtes, teintes et aperçus seront refaits à la prochaine ouverture d'un follower ou au prochain build. Rien d'autre n'est supprimé : choix des followers, réglages, exports RaceMenu et packs construits restent en place.": "머리, 얼굴 색조, 미리보기는 다음에 동료를 열거나 빌드할 때 다시 만들어집니다. 다른 것은 삭제되지 않습니다: 동료 선택, 설정, RaceMenu 내보내기, 빌드된 팩은 그대로입니다.",
+ "Vider le cache": "캐시 비우기",
+ "Suppression…": "삭제 중…",
+ "Supprimer les têtes, teintes et aperçus générés ? Ils seront refaits à la prochaine ouverture d'un follower ou au prochain build. Choix des followers, réglages, exports RaceMenu et packs construits ne sont pas touchés.": "생성된 머리, 얼굴 색조, 미리보기를 삭제할까요? 다음에 동료를 열거나 빌드할 때 다시 만들어집니다. 동료 선택, 설정, RaceMenu 내보내기, 빌드된 팩은 건드리지 않습니다.",
+ "Supprime les têtes, teintes et aperçus générés ; ils sont refaits à la demande.": "생성된 머리, 얼굴 색조, 미리보기를 삭제합니다. 필요할 때 다시 만들어집니다.",
+ "SKIN    {0}  tête COTR : le visage du skin n'est pas fait pour elle, visage COTR gardé (corps seulement)": "SKIN    {0}  COTR 머리: 스킨의 얼굴은 이 머리용이 아니므로 COTR 얼굴 유지 (몸만)",
+ "SKIN    {0}  tête COTR : visage {1} du skin (tête du follower : {2})": "SKIN    {0}  COTR 머리: 스킨의 얼굴 {1} 사용 (추종자의 머리: {2})",
+ "TRI     {0} : {1} retiré ({2} sommets, mesh {3}) : figerait le jeu au dialogue": "TRI     {0} : {1} 제거됨 (정점 {2}개, 메시 {3}): 대화 중 게임이 멈춤",
+ "EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)": "EXPORT  {0}  셰이프 {1} 원래 이름 유지 (파츠 복사 안 됨: 플러그인에 {2} 없음)",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "게임에서 머리가 거부될 가능성 높음 (창백한 얼굴 또는 기본 머리): NPC에 같은 이름의 파츠가 없는 FaceGen 셰이프: {0}",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "게임에서 머리가 거부될 가능성 높음 (창백한 얼굴 또는 기본 머리): FaceGen에 없는 NPC 파츠: {0}",
+ "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "FaceGen 검사: 머리 {0}개 확인, {1}개 문제"
 }

@@ -209,13 +209,18 @@ public class Skins
     /// <summary>TextureSet du skin pour une partie (body, hands, head, genitals) : rôles du skin, sinon textures d'origine.
     /// <paramref name="normalRole"/> : autre rôle pour la normal map (visage propre à une race : head_n_redguardmale).</summary>
     /// <param name="normalFile">normal map refaite (SkinGloss : fondu de brillance au cou), livrée à la place de celle du skin</param>
-    TextureSet Txst(SkyrimMod mod, Skin s, string part, string modDir, JsonNode origin, StringBuilder report, string? normalRole = null, string? normalFile = null)
+    /// <param name="diffuseRole">autre rôle pour la diffuse (tête COTR : corhead_femalehead_0001) ; les autres textures
+    /// sont alors celles d'origine (le skin n'en a pas pour cette disposition)</param>
+    TextureSet Txst(SkyrimMod mod, Skin s, string part, string modDir, JsonNode origin, StringBuilder report, string? normalRole = null, string? normalFile = null,
+        string? diffuseRole = null)
     {
-        var key = s.Id + "|" + part + (normalRole == null ? "" : "|" + normalRole) + (normalFile == null ? "" : "|fondu");
+        var key = s.Id + "|" + part + (normalRole == null ? "" : "|" + normalRole) + (normalFile == null ? "" : "|fondu") + (diffuseRole == null ? "" : "|" + diffuseRole);
         if (textureSets.TryGetValue(key, out var done)) return done;
-        var t = mod.TextureSets.AddNew($"GF_Skin_{s.Id[..6]}_{part}" + (normalRole == null ? "" : "_" + normalRole[(part.Length + 3)..]) + (normalFile == null ? "" : "_fondu"));
+        var t = mod.TextureSets.AddNew($"GF_Skin_{s.Id[..6]}_{part}" + (normalRole == null ? "" : "_" + normalRole[(part.Length + 3)..]) + (normalFile == null ? "" : "_fondu")
+            + (diffuseRole == null ? "" : "_" + diffuseRole));
         string Pick(string role, string originKey) =>
-            Deliver(s, role == "n" && normalRole != null ? normalRole : $"{part}_{role}", modDir, report) ?? Bare(origin[originKey]?.GetValue<string>());
+            (diffuseRole != null ? role == "d" ? Deliver(s, diffuseRole, modDir, report) : null
+                : Deliver(s, role == "n" && normalRole != null ? normalRole : $"{part}_{role}", modDir, report)) ?? Bare(origin[originKey]?.GetValue<string>());
         t.Diffuse = Pick("d", "diffuse");
         if (normalFile != null)
         {
@@ -273,7 +278,7 @@ public class Skins
                     var link = armo.Armature[i];
                     if (!allowed.Contains(link.FormKey.ModKey)) { dropped.Add(link.FormKey.ToString()); armo.Armature.RemoveAt(i); continue; }
                     if (!ctx.Cache.TryResolve<IArmorAddonGetter>(link.FormKey, out var aa)) continue;
-                    if (SkinAddon(mod, aa, race, row, s, bases, modDir, report) is { } copy) { armo.Armature[i] = copy.ToLink(); replaced++; }
+                    if (SkinAddon(mod, raceSkin, aa, race, row, s, bases, modDir, report) is { } copy) { armo.Armature[i] = copy.ToLink(); replaced++; }
                 }
                 if (Genitals(mod, race, row, s, modDir, report) is { } genitals)
                 {
@@ -303,12 +308,46 @@ public class Skins
         bool noFtst = In("GF_SKIN_NOFTST", row.Id);
         if (In("GF_SKIN_NOFACE", row.Id)) report.AppendLine(L.T("SKIN    {0}  DIAGNOSTIC : visage non modifié (GF_SKIN_NOFACE)", row.Id));
         else if (Erin.IsRace(row.Race)) report.AppendLine(L.T("SKIN    {0}  race Erin : tête anime (autres UV), visage non modifié", row.Id));
-        else if (!s.Files.ContainsKey("head_d")) report.AppendLine(L.T("SKIN    {0}  {1} n'a pas de texture de visage : visage non modifié", row.Id, s.Name));
+        else if (!s.Files.ContainsKey("head_d") && !s.Files.Keys.Any(k => k.StartsWith("corhead_"))) report.AppendLine(L.T("SKIN    {0}  {1} n'a pas de texture de visage : visage non modifié", row.Id, s.Name));
         else if (faceGen == null || !File.Exists(faceGen)) report.AppendLine(L.T("ATTENTION {0}  pas de FaceGen : visage du skin non appliqué", row.Id));
         else
         {
             var head = Context.PythonEngine ? JsonNode.Parse(Py.Run(ctx, "head_shader.py", faceGen))! : NativeTools.HeadShader(faceGen);
             if (head["diffuse"] == null) { report.AppendLine(L.T("ATTENTION {0}  tête introuvable dans le FaceGen : visage non modifié", row.Id)); return; }
+            // Tête COTR (textures\!COR\…, !COR_Male\…) : autre disposition de texture (UV) que les têtes du jeu, HPH et UBE pour
+            // lesquelles les skins sont faits ; le visage du skin y serait posé de travers (build d'essai de Mia, 06/12). Le skin
+            // va au corps seulement ; la tête garde ses textures COTR (et leur « neck seam fix »).
+            var cotrDiffuse = Bare(head["diffuse"]!.GetValue<string>());
+            bool cotrHead = cotrDiffuse.StartsWith("!cor", StringComparison.OrdinalIgnoreCase);
+            // skin « patché COTR » (têtes rangées comme celles de COTR) : la tête du même nom que celle du follower, sinon la
+            // première du skin (Sapphire : 0001, visage sans marque ; COTR FemaleHead.dds n'y est pas)
+            var corheads = s.Files.Keys.Where(k => k.StartsWith("corhead_")).Order(StringComparer.Ordinal).ToList();
+            if (cotrHead && corheads.Count > 0)
+            {
+                var want = "corhead_" + System.IO.Path.GetFileNameWithoutExtension(cotrDiffuse).ToLowerInvariant();
+                var role = corheads.Contains(want) ? want : corheads[0];
+                var ct = Txst(mod, s, "head", modDir, head, report, diffuseRole: role);
+                var cd = ct.Diffuse?.DataRelativePath.Path is { } cdp ? @"textures\" + Bare(cdp) : null;
+                var cb = cd == null ? File.ReadAllBytes(faceGen) : NifPatcher.ReplaceTextures(File.ReadAllBytes(faceGen),
+                    t => Bare(t).Equals(cotrDiffuse, StringComparison.OrdinalIgnoreCase) ? cd : null, out _);
+                File.WriteAllBytes(faceGen, cb);
+                if (!noFtst) npc.HeadTexture.SetTo(ct);
+                report.AppendLine(L.T("SKIN    {0}  tête COTR : visage {1} du skin (tête du follower : {2})", row.Id, role["corhead_".Length..], System.IO.Path.GetFileName(cotrDiffuse)));
+                report.AppendLine(L.T("SKIN    {0}  {1} ({2}) appliqué", row.Id, s.Name, BodyLabel(s.Body)));
+                return;
+            }
+            if (cotrHead)
+            {
+                report.AppendLine(L.T("SKIN    {0}  tête COTR : le visage du skin n'est pas fait pour elle, visage COTR gardé (corps seulement)", row.Id));
+                report.AppendLine(L.T("SKIN    {0}  {1} ({2}) appliqué", row.Id, s.Name, BodyLabel(s.Body)));
+                return;
+            }
+            if (!s.Files.ContainsKey("head_d"))   // skin COTR sur une tête qui n'est pas de COTR
+            {
+                report.AppendLine(L.T("SKIN    {0}  {1} n'a pas de texture de visage : visage non modifié", row.Id, s.Name));
+                report.AppendLine(L.T("SKIN    {0}  {1} ({2}) appliqué", row.Id, s.Name, BodyLabel(s.Body)));
+                return;
+            }
             // normal map du visage propre à la race, si le skin la fournit (BnP male : redguardmale\malehead_msn.dds pour
             // un Rougegarde, bretonmale\… pour un Nordique dont le FaceGen lit celle des Bretons)
             var raceNormal = Bare(head["normal"]?.GetValue<string>()).Split('\\') is [.., var dir, _] ? $"head_n_{dir.ToLowerInvariant()}" : null;
@@ -332,12 +371,32 @@ public class Skins
         report.AppendLine(L.T("SKIN    {0}  {1} ({2}) appliqué", row.Id, s.Name, BodyLabel(s.Body)));
     }
 
+    /// <summary>L'ArmorAddon couvre cette race (race principale ou races additionnelles).</summary>
+    public static bool Covers(IArmorAddonGetter aa, FormKey race)
+        => aa.Race.FormKeyNullable == race || aa.AdditionalRaces.Any(r => r.FormKey == race);
+
+    /// <summary>
+    /// L'ArmorAddon d'une peau (ou armure) s'applique-t-il au follower, comme dans le jeu : il couvre sa race ; sinon, pour
+    /// ses emplacements, aucun ArmorAddon de la même pièce ne couvre sa race et celui-ci couvre sa race d'armure (RNAM).
+    /// COTR (Charmers of the Reach) : les pièces de corps de 00DZB_SkinNaked ne listent que DefaultRace et la Brétonne
+    /// COTR ; les 15 autres races COTR les reçoivent par leur race d'armure. Sans cette règle, aperçu sans corps et skin
+    /// non appliqué (« aucune pièce de corps reconnue ») pour une Nordique COTR (06/12).
+    /// </summary>
+    public static bool AppliesTo(Context ctx, IArmorGetter piece, IArmorAddonGetter aa, IRaceGetter race)
+    {
+        if (Covers(aa, race.FormKey)) return true;
+        if (race.ArmorRace.IsNull || !Covers(aa, race.ArmorRace.FormKey)) return false;
+        var slots = aa.BodyTemplate?.FirstPersonFlags ?? 0;
+        return !piece.Armature.Any(l => l.FormKey != aa.FormKey && ctx.Cache.TryResolve<IArmorAddonGetter>(l.FormKey, out var other)
+            && Covers(other, race.FormKey) && ((other.BodyTemplate?.FirstPersonFlags ?? 0) & slots) != 0);
+    }
+
     /// <summary>Copie d'un ArmorAddon de peau de la race pour le skin, ou null s'il ne porte pas une forme de peau du
     /// corps ou des mains (loup-garou, seigneur vampire, enfant, autre race…).</summary>
-    ArmorAddon? SkinAddon(SkyrimMod mod, IArmorAddonGetter aa, IRaceGetter race, PresetRow row, Skin s,
+    ArmorAddon? SkinAddon(SkyrimMod mod, IArmorGetter raceSkin, IArmorAddonGetter aa, IRaceGetter race, PresetRow row, Skin s,
         (string Body, string? Hands) bases, string modDir, StringBuilder report)
     {
-        bool forRace = aa.Race.FormKeyNullable == race.FormKey || aa.AdditionalRaces.Any(r => r.FormKey == race.FormKey);
+        bool forRace = AppliesTo(ctx, raceSkin, aa, race);
         var flags = aa.BodyTemplate?.FirstPersonFlags ?? 0;
         if (!forRace || (flags & (BipedObjectFlag.Body | BipedObjectFlag.Hands | BipedObjectFlag.Feet)) == 0
             || (flags & (BipedObjectFlag.Head | BipedObjectFlag.Hair | BipedObjectFlag.Tail)) != 0) return null;

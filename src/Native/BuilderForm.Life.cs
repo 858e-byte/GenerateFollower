@@ -28,7 +28,7 @@ public sealed partial class BuilderForm
         card.Controls.Add(H2(L.T("Nom en jeu")));
         var name = new Field(L.T("Nom du follower en jeu"));
         name.Box.Text = Str(info, "nom");
-        var rename = new FlatButton(L.T("Nom en jeu")) { Width = 140 };
+        var rename = new FlatButton(L.T("Nom en jeu")) { Width = Theme.S(140) };
         card.Controls.Add(new FixedEndRow(name, rename));
         card.Controls.Add(Muted(L.T("Nom affiché en jeu. Le preset (.jslot) et son export ne sont pas modifiés.")));
         async Task Rename()
@@ -99,7 +99,7 @@ public sealed partial class BuilderForm
              .. ordered.Select(x => x.Group + " · " + Str(x.V, "nom")
                 + (Str(x.V, "mod").Length > 0 && Str(x.V["dialogue"], "niveau") == "aucun" ? " — " + L.T("sans dialogue de follower") : ""))]);
         pick.Index = Math.Max(0, pick.Items.IndexOf(Str(voice, "voix")));
-        var play = new FlatButton("▶ " + L.T("Écouter")) { Width = 120 };
+        var play = new FlatButton("▶ " + L.T("Écouter")) { Width = Theme.S(120) };
         card.Controls.Add(new FixedEndRow(pick, play));
         var chosen = all.FirstOrDefault(v => Str(v, "id") == Str(voice, "voix"));
         var shown = chosen ?? all.FirstOrDefault(v => Str(v, "id") == def);
@@ -217,7 +217,7 @@ public sealed partial class BuilderForm
         mode.Index = fixedLv ? 1 : 0;
         mode.Changed += async (_, _) => await SaveOption(new JsonObject { ["niveau"] = mode.Value == "fixe" ? new JsonObject { ["mode"] = "fixe", ["fixe"] = 10 } : null });
         card.Controls.Add(mode);
-        var row = new HRow { Height = 34 };
+        var row = new HRow { Height = Theme.S(34) };
         if (fixedLv)
         {
             var fx = new NumInput(L.T("Niveau"), Num(lv, "fixe") ?? 10, 1, 255, 0);
@@ -322,7 +322,7 @@ public sealed partial class BuilderForm
             return r;
         }
         async Task Save() => await SaveOption(new JsonObject { ["stats"] = Form() });
-        var top = new HRow { Height = 34 };
+        var top = new HRow { Height = Theme.S(34) };
         foreach (var (k, label, min, max) in new[] { ("niveau", L.T("Niveau"), 1, 255), ("sante", L.T("Santé"), 1, 10000), ("magie", L.T("Magie"), 0, 10000), ("vigueur", L.T("Vigueur"), 0, 10000) })
         {
             var n = new NumInput(label, Num(s, k) ?? 0, min, max, 0);
@@ -335,7 +335,7 @@ public sealed partial class BuilderForm
             card.Controls.Add(new TextLabel { Text = g, Font = Theme.Bold });
             foreach (var chunk in skills.Chunk(3))
             {
-                var row = new HRow { Height = 34 };
+                var row = new HRow { Height = Theme.S(34) };
                 foreach (var (k, label) in chunk)
                 {
                     var n = new NumInput(label, Num(s["competences"], k) ?? 0, 0, 100, 0) { Hint = L.T("Calcul du jeu : {0}", Num(d["competences"], k) ?? 0) };
@@ -371,7 +371,7 @@ sealed class NumInput : Panel
     public NumInput(string text, double v, double min, double max, int decimals)
     {
         this.min = min; this.max = max; this.decimals = decimals; value = v;
-        BackColor = Theme.Card; Height = 34;
+        BackColor = Theme.Card; Height = Theme.S(34);
         label = new TextLabel { Text = text, ForeColor = Theme.Muted, Font = Theme.Small,
             Flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding };
         field.Box.Text = Format(v);
@@ -400,8 +400,8 @@ sealed class NumInput : Panel
     {
         if (label == null) return;   // Height réglé dans le constructeur, avant la création du libellé
         int lw = TextRenderer.MeasureText(label.Text, label.Font).Width;
-        int fw = Math.Clamp(Width - lw - 8, 50, 90);
-        label.SetBounds(0, 0, Math.Max(10, Width - fw - 6), Height);
+        int fw = Math.Clamp(Width - lw - Theme.S(8), Theme.S(50), Theme.S(90));
+        label.SetBounds(0, 0, Math.Max(Theme.S(10), Width - fw - Theme.S(6)), Height);
         field.SetBounds(Width - fw, 0, fw, Height);
     }
 }

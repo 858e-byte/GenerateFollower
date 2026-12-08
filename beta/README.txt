@@ -1,11 +1,11 @@
-GenerateFollower 1.3.0
+GenerateFollower 1.4.1
 ======================
 
 Turns your RaceMenu presets (.jslot) into recruitable followers (one ESL plugin per pack), with the exact face that
 your RaceMenu shows. Everything happens outside the game, in the "Follower Builder".
 
 First stable version (V1), after the 0.9 to 0.14 betas. Validated in game on several setups (Vortex and MO2, 3BA,
-HIMBO, High Poly Head, UBE, BHUNP, Erin race). A problem on your side? See sections 4 and 5: your feedback helps.
+HIMBO, High Poly Head, UBE, BHUNP, Erin race, COTR races). A problem on your side? See sections 4 and 5: your feedback helps.
 
 
 1. Requirements
@@ -20,6 +20,7 @@ HIMBO, High Poly Head, UBE, BHUNP, Erin race). A problem on your side? See secti
 - Skyrim Special Edition / Anniversary Edition, with in game: SKSE, RaceMenu, PapyrusUtil, UIExtensions.
 - For UBE presets: UBE (UBE_AllRace.esp). For vanilla races: preferably High Poly Head.
 - For Erin presets: the Erin Race mod (ErinRace.esm and its SKSE plugin), also needed in game for those followers.
+- For COTR presets (Charmers of the Reach): COTR (COR_AllRace.esp), also needed in game for those followers.
 - BHUNP body: also install BHUNP feet and hands (BodySlide: "BHUNP 3BBB Advanced Feet", "BHUNP 3BBB Advanced Hands
   Ver 3"), otherwise a black band shows at the ankles with a BHUNP skin.
 - Perks from mods (Adamant, Ordinator…) given to a follower: SkyPatcher in game.
@@ -116,6 +117,16 @@ Combat, Spells and perks, Voice and life, Finish), the preview in the centre fra
 preset without going back to the list (the classic layout stays available); added hairstyle: give the follower a
 hairstyle or wig from your mods; sheets of a whole pack to share; notice when a new version is available (can be
 turned off); complete RaceMenu proportions and neck seam fix for UBE bodies.
+New in 1.4: the Builder in its own window (no Edge or WebView2), 3D preview can be turned off; Spanish, Russian, Chinese,
+Japanese and Korean; skin colour, fixed stats, head of another preset; repair of faces damaged by the RaceMenu 0.5
+export; OSkin NG skins and FOMOD installers.
+New in 1.4.1: COTR races (Charmers of the Reach) and other races whose body comes through their "armor race": body
+skin, full-body preview, visible SMP wigs; "COTR-patched" skins (Sapphire…) recognized; Settings, "Clear cache"; head
+check at the end of the build (a WARNING line when the game may rebuild a default head, for example a part from a mod
+that is no longer installed). Fixes: game frozen at dialogue (expressions of a beard or hairstyle that don't match its
+mesh), white face on some COTR followers, bald follower on COTR races, "MorphNames / MorphValues" errors in
+Papyrus.0.log, face tint and preview of an old preset with the same name reused, tattoo glow in the preview, Windows
+display scaling above 150%.
 Fixed in 1.2.1: frozen face with a "SMP Head" head; readable names with a translated game or translated mods (Chinese, Russian, Japanese…), "Plugin text
 encoding" setting as a fallback; clearer fallback window when the WebView2 component is missing (address to copy,
 install link); clear message instead of empty folders when a preset has no usable head.
@@ -161,6 +172,11 @@ your packs. Since 1.0, the old deps\, offline\, builder\ and papyrus\ folders ar
   without 3BA, UUNP, vanilla) are detected but untested.
 - In one game, normal characters all share the same body (3BA OR BHUNP): only races with their own body (UBE, Erin) can
   have another one.
+- COTR races: the COTR head doesn't have the same texture layout as the game's heads. A regular skin goes on the body
+  only and the head keeps its COTR textures (a small colour difference at the neck is possible). A "COTR-patched" skin
+  (Sapphire's Skin 3BA-Patched CotR…) dresses the head too.
+- A head part that RaceMenu doesn't export (often a mod whose mesh doesn't match its expressions) is missing from the
+  head: the sheet and the build check say so; pick another part in RaceMenu and redo "Export Head".
 - No more console window: a small loading window appears, then the Builder. The startup log is in work\app.log
   (or %LOCALAPPDATA%\GenerateFollower\app.log). The build reports are in French.
 

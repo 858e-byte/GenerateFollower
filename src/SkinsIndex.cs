@@ -46,6 +46,29 @@ public sealed class SkinsIndex
             ("genitals_sk", @"actors\character\sos\vectorplexus regular\malegenitals_1_sk.dds"),
             ("genitals_s", @"actors\character\sos\vectorplexus regular\malegenitals_1_s.dds")]),
     ];
+
+    /// <summary>
+    /// Skins « patchés COTR » (Charmers of the Reach : Sapphire's Skin 3BA-Patched CotR, 06/12) : textures rangées comme
+    /// celles de COTR (textures\!COR\Body, \Hands, \Head\FemaleHead_00NN.dds ; hommes !COR_Male). Corps et mains = mêmes
+    /// UV que CBBE / HIMBO (famille du corps inchangée) ; têtes = UV des têtes COTR, rôles « corhead_&lt;fichier&gt; »
+    /// (corhead_femalehead_0001…) posés seulement sur une tête COTR (Skins.Apply).
+    /// </summary>
+    static readonly (string Body, string Sex, (string Role, string Path)[] Layout)[] CotrLayouts =
+    [
+        ("CBBE", "F", [
+            ("body_d", @"!cor\body\femalebody_1.dds"), ("body_n", @"!cor\body\femalebody_1_msn.dds"),
+            ("body_sk", @"!cor\body\femalebody_1_sk.dds"), ("body_s", @"!cor\body\femalebody_1_s.dds"),
+            ("hands_d", @"!cor\hands\femalehands_1.dds"), ("hands_n", @"!cor\hands\femalehands_1_msn.dds"),
+            ("hands_sk", @"!cor\hands\femalehands_1_sk.dds"), ("hands_s", @"!cor\hands\femalehands_1_s.dds"),
+            ("corhead_femalehead", @"!cor\head\femalehead.dds"),
+            .. Enumerable.Range(1, 40).Select(i => ($"corhead_femalehead_{i:0000}", $@"!cor\head\femalehead_{i:0000}.dds"))]),
+        ("HIMBO", "M", [
+            ("body_d", @"!cor_male\body\malebody_1.dds"), ("body_n", @"!cor_male\body\malebody_1_msn.dds"),
+            ("body_sk", @"!cor_male\body\malebody_1_sk.dds"), ("body_s", @"!cor_male\body\malebody_1_s.dds"),
+            ("hands_d", @"!cor_male\hands\malehands_1.dds"), ("hands_n", @"!cor_male\hands\malehands_1_msn.dds"),
+            ("hands_sk", @"!cor_male\hands\malehands_1_sk.dds"), ("hands_s", @"!cor_male\hands\malehands_1_s.dds"),
+            ("corhead_malehead", @"!cor_male\head\malehead.dds")]),
+    ];
     const RegexOptions I = RegexOptions.IgnoreCase;
     const string Ube = "(?<![a-z])ube(?![a-z])";
     static readonly Regex OtherHead = new(@"\bece\b|expressive", I), HimboMark = new("himbo", I);
@@ -112,7 +135,7 @@ public sealed class SkinsIndex
         Dictionary<string, (string Real, long? Size)> files)
     {
         var found = new List<(string, string, OrderedDictionary<string, string>, OrderedDictionary<string, long?>)>();
-        foreach (var (body, sex, layout) in Layouts)
+        foreach (var (body, sex, layout) in Layouts.Concat(CotrLayouts))
         {
             if (!files.ContainsKey(layout[0].Path)) continue;
             var f = new OrderedDictionary<string, string>();
@@ -125,6 +148,11 @@ public sealed class SkinsIndex
     }
 
     static (string Role, string Path)[] LayoutOf(string body, string sex) => Layouts.First(l => l.Body == body && l.Sex == sex).Layout;
+
+    /// <summary>Disposition d'un skin classé : celle de COTR si son corps est rangé sous !cor, sinon celle du corps.</summary>
+    static (string Role, string Path)[] LayoutOf(string body, string sex, OrderedDictionary<string, string> files) =>
+        files.TryGetValue("body_d", out var b) && Regex.IsMatch(b.Replace('/', '\\'), @"(^|\\)!cor(_male)?\\", I)
+            ? CotrLayouts.First(l => l.Body == body && l.Sex == sex).Layout : LayoutOf(body, sex);
 
     static HashSet<string> Segments(string prefix) => prefix.Split('\\').Where(x => x.Length > 0).Select(x => x.ToLowerInvariant()).ToHashSet();
 
@@ -464,7 +492,7 @@ public sealed class SkinsIndex
                 var label = name;
                 if (nexus != null)
                 {
-                    var layout = LayoutOf(body, sex);
+                    var layout = LayoutOf(body, sex, f);
                     foreach (var (other, omNode) in mods)
                     {
                         var om = omNode!;
@@ -553,9 +581,14 @@ public sealed class SkinsIndex
                 var p = d![0]!.GetValue<string>();
                 long size = d[1]!.GetValue<long>();
                 var lp = p.Replace('/', '\\').ToLowerInvariant();
+                // premier DOSSIER « textures\ » (« Sapphire's Skin … CotR Textures\… » : nom qui finit par « textures »)
                 int i = lp.IndexOf(@"textures\", StringComparison.Ordinal);
-                if (i >= 0 && (i == 0 || lp[i - 1] == '\\'))
+                while (i > 0 && lp[i - 1] != '\\') i = lp.IndexOf(@"textures\", i + 1, StringComparison.Ordinal);
+                if (i >= 0)
                 {
+                    // dossier « Textures\Textures\… » (option FOMOD Textures → Textures : Sapphire's Skin CotR) : le dernier
+                    // « textures\ » est celui du Data
+                    while (string.CompareOrdinal(lp, i + 9, @"textures\", 0, 9) == 0) i += 9;
                     var (pack, key) = OSkin(lp[(i + 9)..], p);
                     Put(pack.Length == 0 ? p[..i] : p[..(i + 9)] + @"OSkin\" + pack + "\\", key, (p, size));
                     continue;
@@ -610,7 +643,7 @@ public sealed class SkinsIndex
                     fams = fams.Where(fm => !(marked.Contains((body, sex)) && !Marks(fm).Supported.IsMatch(prefix))
                         && !(body == "CBBE" && SiblingOfOtherBody(stem, fm))).ToList();
                     if (fams.Count == 0) { idx.excluded.Add($"{body} {sex}  {stem} [{prefix}] (autre UV : l'archive a une option {body} explicite)"); continue; }
-                    idx.FillFromArchive(groups, prefix, LayoutOf(body, sex), f, sizes);
+                    idx.FillFromArchive(groups, prefix, LayoutOf(body, sex, f), f, sizes);
                     var label = Short(stem) + (prefix.Length > 0 && groups.Count > 1 ? " — " + labels.GetValueOrDefault(prefix, Variant(prefix)) : "");
                     var sz = new JsonObject();
                     foreach (var (r, v) in sizes) sz[r] = v;

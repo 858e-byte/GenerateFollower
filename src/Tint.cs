@@ -22,14 +22,16 @@ public static class Tint
             var dds = Path.Combine(job["out"]!.GetValue<string>(), job["name"]!.GetValue<string>() + ".dds");
             var mark = dds + ".teinte";
             var jslot = ctx.PresetPath(preset);
-            var newest = new[] { jslot, hp, Import(hp) }.Where(p => p != null && File.Exists(p)).Max(p => File.GetLastWriteTimeUtc(p!));
-            // marque plus récente que la teinte : sinon la teinte a été refaite depuis par l'ancien moteur (GF_MOTEUR=python)
-            if (File.Exists(dds) && File.Exists(mark) && File.GetLastWriteTimeUtc(dds) > newest && File.GetLastWriteTimeUtc(mark) >= File.GetLastWriteTimeUtc(dds))
+            // sources inchangées (empreinte, pas seulement les dates) et marque plus récente que la teinte : sinon la teinte a
+            // été refaite depuis par l'ancien moteur (GF_MOTEUR=python)
+            var stamp = Stamp(ctx, jslot, Import(hp), dds);
+            if (SourceStamp.Fresh(dds, stamp) && File.Exists(mark) && File.GetLastWriteTimeUtc(mark) >= File.GetLastWriteTimeUtc(dds))
             { kept++; continue; }
             try
             {
                 var how = Make(ctx, jslot, hp, dds);
                 File.WriteAllText(mark, how);
+                SourceStamp.Save(dds, stamp);
                 made++;
             }
             catch (Exception e) when (e is not OutOfMemoryException)
@@ -42,7 +44,17 @@ public static class Tint
         Console.WriteLine(L.T("Teintes : {0} faites, {1} déjà à jour, {2} échecs", made, kept, failed));
     }
 
-    static string? Import(string hpJson) => JsonNode.Parse(File.ReadAllText(hpJson))?["import"]?.GetValue<string>();
+    /// <summary>Sources de la teinte GF_&lt;id&gt;.dds d'un preset (build et aperçu) : jslot, export importé (.nif et sa teinte
+    /// .dds), donneur choisi, essai GF_TEINTE_COMPOSEE.</summary>
+    public static string Stamp(Context ctx, string jslotPath, string? importNif, string dds)
+    {
+        var name = Path.GetFileNameWithoutExtension(dds);
+        var donor = name.StartsWith("GF_", StringComparison.OrdinalIgnoreCase) ? Options.ChosenDonor(ctx, name[3..]) : null;
+        return SourceStamp.Of([jslotPath, importNif, importNif == null ? null : Path.ChangeExtension(importNif, ".dds")],
+            donor, Environment.GetEnvironmentVariable("GF_TEINTE_COMPOSEE"));
+    }
+
+    static string? Import(string hpJson) =>JsonNode.Parse(File.ReadAllText(hpJson))?["import"]?.GetValue<string>();
 
     /// <summary>Teinte d'un preset dans dds ; rend « importée » ou « composée ».</summary>
     public static string Make(Context ctx, string jslotPath, string hpJson, string dds, int size = 1024)

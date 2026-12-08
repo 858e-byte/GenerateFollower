@@ -82,20 +82,24 @@ public static class Skeleton
             report.AppendLine(L.T("SQUELETTE {0}  {1} transformation(s) d'os : ", row.Id, kept.Count) + string.Join(", ", kept.Where(t => t.Type == ScaleType)
             .Select(t => $"{t.Node} ×{t.Values[0].ToString("0.##", CultureInfo.InvariantCulture)}").Distinct().Take(12))
             + (kept.Any(t => t.Type != ScaleType) ? L.T(" (+ {0} position(s)/rotation(s))", kept.Count(t => t.Type != ScaleType)) : ""));
-        return new ScriptEntry
+        // Une propriété tableau VIDE est refusée par le jeu au chargement (Papyrus.0.log : « cannot be initialized because
+        // the value is the incorrect type », 07/12, tous les followers sans morph de cou) : on ne l'écrit pas, le script
+        // lit alors None, dont Length vaut 0.
+        var entry = new ScriptEntry { Name = Script };
+        if (kept.Count > 0)
         {
-            Name = Script,
-            Properties =
-            {
-                new ScriptStringListProperty { Name = "TrNodes", Data = new ExtendedList<string>(kept.Select(t => t.Node)) },
-                new ScriptStringListProperty { Name = "TrKeys", Data = new ExtendedList<string>(kept.Select(t => t.Key)) },
-                new ScriptIntListProperty { Name = "TrTypes", Data = new ExtendedList<int>(kept.Select(t => t.Type)) },
-                new ScriptIntListProperty { Name = "TrStarts", Data = new ExtendedList<int>(starts) },
-                new ScriptFloatListProperty { Name = "TrValues", Data = new ExtendedList<float>(values) },
-                new ScriptStringListProperty { Name = "MorphNames", Data = new ExtendedList<string>(neck.Select(m => m.Name)) },
-                new ScriptFloatListProperty { Name = "MorphValues", Data = new ExtendedList<float>(neck.Select(m => m.Value)) },
-            },
-        };
+            entry.Properties.Add(new ScriptStringListProperty { Name = "TrNodes", Data = new ExtendedList<string>(kept.Select(t => t.Node)) });
+            entry.Properties.Add(new ScriptStringListProperty { Name = "TrKeys", Data = new ExtendedList<string>(kept.Select(t => t.Key)) });
+            entry.Properties.Add(new ScriptIntListProperty { Name = "TrTypes", Data = new ExtendedList<int>(kept.Select(t => t.Type)) });
+            entry.Properties.Add(new ScriptIntListProperty { Name = "TrStarts", Data = new ExtendedList<int>(starts) });
+            entry.Properties.Add(new ScriptFloatListProperty { Name = "TrValues", Data = new ExtendedList<float>(values) });
+        }
+        if (neck.Count > 0)
+        {
+            entry.Properties.Add(new ScriptStringListProperty { Name = "MorphNames", Data = new ExtendedList<string>(neck.Select(m => m.Name)) });
+            entry.Properties.Add(new ScriptFloatListProperty { Name = "MorphValues", Data = new ExtendedList<float>(neck.Select(m => m.Value)) });
+        }
+        return entry;
     }
 
     /// <summary>Nœud d'arme, de bouclier ou de carquois (pas un os du corps).</summary>

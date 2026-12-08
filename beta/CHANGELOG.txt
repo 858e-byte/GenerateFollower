@@ -1,6 +1,106 @@
 GenerateFollower - journal des modifications / changelog
 =======================================================
 
+1.4.1 (9 décembre 2026 / December 9, 2026) - COTR, corrections / COTR, fixes
+---------------------------------------------------------------------------------------------------
+
+FRANÇAIS
+
+Corrections
+- Teinte et aperçu d'un ancien follower réutilisés : un preset remplacé par un autre du même nom (téléchargé, sorti
+  d'une archive, donc avec une date plus ancienne) gardait la teinte du visage et la tête de l'aperçu du précédent,
+  jusque dans le pack. Les têtes, teintes et aperçus sont maintenant refaits dès que le preset ou son export change.
+- Aperçu : les peintures et tatouages lumineux (couleur noire et lueur colorée, comme ceux de SlaveTats) s'affichaient
+  noirs. La lueur réglée dans RaceMenu (couleur et intensité) est maintenant dessinée. En jeu, rien ne change : le
+  follower la recevait déjà.
+- Rapport : les overlays placés au-delà du nombre réglé dans skee64.ini (iNumOverlays), souvent par un autre mod de
+  tatouages, sont signalés ; ils étaient écartés sans un mot.
+
+- Affichage de Windows à plus de 150 % (écran 4K à 200 %…) : la fenêtre gardait les tailles de 100 % avec un texte
+  agrandi, qui débordait des boutons et des cases. Boutons, listes, marges, vignettes et fenêtres suivent maintenant
+  l'échelle de Windows, ainsi que l'écran de démarrage ; la fenêtre ne dépasse plus l'écran, et sur une fenêtre étroite
+  la liste et la fiche rétrécissent pour laisser de la place à l'aperçu 3D.
+
+- Races COTR (Charmers of the Reach) et autres races dont le corps passe par leur « race d'armure » : le skin choisi
+  n'était appliqué qu'au visage (« aucune pièce de corps reconnue ») et l'aperçu « corps entier » ne trouvait pas de
+  corps. Le Builder suit maintenant la règle du jeu : pièces de la race, sinon celles de sa race d'armure.
+- Skin choisi pour un follower COTR : son visage (fait pour les têtes du jeu, HPH ou UBE) était posé sur la tête COTR, qui a
+  une autre disposition de texture. Le skin va maintenant au corps seulement et la tête garde ses textures COTR (rapport et
+  aperçu le disent).
+- Archive de skin dont le dossier racine finit par « Textures » (« … CotR Textures\ ») ou qui range ses fichiers dans
+  « Textures\Textures\ » : elle n'était pas reconnue.
+- Follower au visage blanc ou à la tête par défaut en jeu (followers COTR, et peut-être d'autres races) : une pièce
+  annexe d'une pièce de tête gardée telle quelle (ombre des yeux de COR-faceparts_eye.esp sous les yeux COTR) avait
+  une forme renommée dans la tête ; le jeu ne reconnaissait plus la tête et en refaisait une par défaut (visage pâle,
+  visage du preset perdu). La forme garde maintenant le nom de la pièce que le follower porte vraiment.
+- Jeu figé en parlant à un follower : certains mods de cheveux ou de barbes livrent des fichiers d'expressions (.tri)
+  qui ne vont pas avec leur mesh (COR SV Beards : barbe 029corsvep). L'ouverture du dialogue figeait le jeu. Ces
+  fichiers sont maintenant écartés de la copie du follower (la barbe ne suit plus la bouche), avec une ligne TRI au
+  rapport.
+- Follower chauve sur les races qui passent par une « race d'armure » (COTR…) : la perruque SMP fabriquée par le Builder
+  ne citait que la race du follower et le jeu ne l'affichait pas. Elle cite maintenant aussi la race d'armure.
+- Papyrus.0.log : erreurs « Property MorphNames / MorphValues … incorrect type » pour presque tous les followers (sans
+  effet, mais elles remplissaient le journal). Les propriétés de script vides ne sont plus écrites. Reconstruire les
+  anciens packs pour les faire disparaître.
+
+Nouveautés
+- Skins « patchés COTR » (Sapphire's Skin 3BA-Patched CotR…, rangés comme COTR dans textures\!COR) : reconnus dans le
+  catalogue. Corps et mains vont au follower ; sur une tête COTR, le visage du skin aussi (celui du même numéro que la
+  tête COTR du follower, sinon le premier du skin), avec ses autres textures COTR.
+- Réglages, « Vider le cache » : supprime les têtes, teintes et aperçus générés ; ils sont refaits à la demande. Les
+  choix des followers, les réglages, les exports RaceMenu et les packs construits ne sont pas touchés.
+- Contrôle des têtes à la fin du build : chaque tête livrée est relue et comparée aux pièces du follower. Une forme
+  sans pièce de ce nom, ou une pièce sans sa forme, donne une ligne ATTENTION « tête rejetée en jeu probable » (visage
+  pâle ou tête par défaut), avec les noms en cause ; une ligne « CONTRÔLE FaceGen » fait le bilan. Cas courant : un
+  export RaceMenu fait avec une pièce d'un mod qui n'est plus installé (yeux, cils, oreilles).
+
+ENGLISH
+
+Fixes
+- Face tint and preview of an old follower reused: a preset replaced by another one with the same name (downloaded or
+  extracted from an archive, so with an older date) kept the previous face tint and preview head, even in the pack.
+  Heads, tints and previews are now rebuilt as soon as the preset or its export changes.
+- Preview: glowing paints and tattoos (black color with a colored glow, like SlaveTats ones) were shown black. The glow
+  set in RaceMenu (color and intensity) is now drawn. Nothing changes in game: the follower already got it.
+- Report: overlays placed beyond the number set in skee64.ini (iNumOverlays), often by another tattoo mod, are now
+  reported; they used to be dropped silently.
+
+- Windows display scaling above 150% (4K screen at 200%…): the window kept its 100% sizes with enlarged text, which
+  overflowed buttons and boxes. Buttons, lists, margins, thumbnails and windows now follow the Windows scale, and so
+  does the startup screen; the window no longer gets bigger than the screen, and in a narrow window the list and the
+  sheet shrink to leave room for the 3D preview.
+
+- COTR races (Charmers of the Reach) and other races whose body comes through their "armor race": the chosen skin was
+  only applied to the face ("no body piece recognized") and the full-body preview found no body. The Builder now
+  follows the game's rule: the race's own pieces, otherwise those of its armor race.
+- Skin chosen for a COTR follower: its face (made for vanilla, HPH or UBE heads) was put on the COTR head, which has a
+  different texture layout. The skin now goes to the body only and the head keeps its COTR textures (the report and the
+  preview say so).
+- Skin archive whose root folder ends with "Textures" ("... CotR Textures\") or that stores its files in
+  "Textures\Textures\": it was not recognized.
+- Follower with a white or default face in game (COTR followers, and possibly other races): an extra part of a
+  head part kept as it is (eye shadow from COR-faceparts_eye.esp under the COTR eyes) got a renamed shape in the
+  head, so the game no longer recognized the head and made a default one (pale face, preset face lost). The
+  shape now keeps the name of the part the follower really wears.
+- Game frozen when talking to a follower: some hair or beard mods ship expression files (.tri) that do not
+  match their mesh (COR SV Beards: beard 029corsvep). Opening the dialogue froze the game. These files are now
+  left out of the follower's copy (the beard no longer follows the mouth), with a TRI line in the report.
+- Bald follower on races that use an "armor race" (COTR…): the SMP wig made by the Builder only listed the
+  follower's own race and the game did not show it. It now lists the armor race too.
+- Papyrus.0.log: "Property MorphNames / MorphValues ... incorrect type" errors for nearly every follower (harmless,
+  but they filled the log). Empty script properties are no longer written. Rebuild old packs to get rid of them.
+
+New
+- "COTR-patched" skins (Sapphire's Skin 3BA-Patched CotR..., laid out like COTR in textures\!COR): recognized in the
+  catalog. Body and hands go to the follower; on a COTR head, the skin's face too (the one with the same number as the
+  follower's COTR head, otherwise the skin's first one), with its other COTR textures.
+- Head check at the end of the build: every delivered head is read back and compared with the follower's head parts.
+  A shape with no part of that name, or a part without its shape, gives a WARNING line "head likely rejected in game"
+  (pale face or default head) with the names involved; a "CHECK FaceGen" line sums it up. Common case: a RaceMenu
+  export made with a part from a mod that is no longer installed (eyes, lashes, ears).
+- Settings, "Clear cache": deletes the generated heads, face tints and previews; they are rebuilt when needed. Follower
+  choices, settings, RaceMenu exports and built packs are not touched.
+
 1.4.0 (novembre 2026) - Fenêtre native, 5 langues de plus / Native window, 5 more languages
 ---------------------------------------------------------------------------------------------------
 

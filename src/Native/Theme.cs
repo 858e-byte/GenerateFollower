@@ -26,12 +26,50 @@ static class Theme
     // chinois, et la police de secours de Windows était grossière. Japonais et coréen : Segoe UI et la police de secours,
     // car Yu Gothic UI et Malgun Gothic dessinent la barre « \ » des chemins en ¥ et ₩
     static readonly string Family = L.Lang switch { "zh" => "Microsoft YaHei UI", _ => "Segoe UI" };
+
+    // Échelle de l'affichage de Windows (125 %, 150 %, 200 %…). Les polices sont en points : elles grandissent toutes
+    // seules. Les tailles en pixels (boutons, marges, colonnes…) passent par S() : avant la 1.4.1 elles restaient celles
+    // de 100 %, et au-delà de 150 % le texte débordait des cases (signalement d'un joueur, écran 4K à 200 %, 05/12).
+    // Lue une fois au démarrage (DPI du système). GF_ECHELLE=<1 à 4> simule une échelle sur un écran à 100 % (captures
+    // d'essai) : les polices sont alors agrandies d'autant.
+    static readonly float SystemScale = ReadSystemScale();
+    static readonly float Simulated = ReadSimulated();
+    public static readonly float Scale = Simulated > 0 ? Simulated : SystemScale;
+    static readonly float FontBoost = Simulated > 0 ? Simulated / SystemScale : 1f;
+    static float ReadSystemScale()
+    {
+        try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) return Math.Max(1f, g.DpiX / 96f); }
+        catch { return 1f; }
+    }
+    static float ReadSimulated()
+    {
+        float s;
+        return float.TryParse(Environment.GetEnvironmentVariable("GF_ECHELLE"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out s) && s >= 1 && s <= 4 ? s : 0f;
+    }
+    /// <summary>Taille en pixels à 100 % → taille à l'échelle de l'affichage.</summary>
+    public static int S(int px) { return (int)Math.Round(px * Scale); }
+    public static float S(float px) { return px * Scale; }
+    public static Size S(int w, int h) { return new Size(S(w), S(h)); }
+    public static Padding S(int l, int t, int r, int b) { return new Padding(S(l), S(t), S(r), S(b)); }
+    public static Padding S(Padding p) { return new Padding(S(p.Left), S(p.Top), S(p.Right), S(p.Bottom)); }
+    public static Rectangle S(Rectangle r) { return new Rectangle(S(r.X), S(r.Y), S(r.Width), S(r.Height)); }
+    /// <summary>Taille de fenêtre ramenée à l'écran (95 % de la zone de travail) : à 150 % ou 200 % sur un petit écran,
+    /// la taille mise à l'échelle peut dépasser.</summary>
+    public static Size Fit(Size s)
+    {
+        // simulation (GF_ECHELLE) : taille d'un vrai écran à cette échelle, même si l'écran d'essai est plus petit
+        if (Simulated > 0) return s;
+        var area = Screen.PrimaryScreen != null ? Screen.PrimaryScreen.WorkingArea.Size : s;
+        return new Size(Math.Min(s.Width, area.Width * 95 / 100), Math.Min(s.Height, area.Height * 95 / 100));
+    }
+
     static Font Make(float size, bool bold) => Family == "Segoe UI"
-        ? new Font(bold ? "Segoe UI Semibold" : "Segoe UI", size)
-        : new Font(Family, size, bold ? FontStyle.Bold : FontStyle.Regular);
+        ? new Font(bold ? "Segoe UI Semibold" : "Segoe UI", size * FontBoost)
+        : new Font(Family, size * FontBoost, bold ? FontStyle.Bold : FontStyle.Regular);
     public static readonly Font Body = Make(9.75f, false), Small = Make(8.5f, false),
         Bold = Make(9.75f, true), H2 = Make(8.25f, true),
-        Title = Make(13f, true), Mono = new Font("Consolas", 8.5f);
+        Title = Make(13f, true), Mono = new Font("Consolas", 8.5f * FontBoost);
     static Theme() { }
 
     public static Color Hex(int v) { return Color.FromArgb((v >> 16) & 255, (v >> 8) & 255, v & 255); }
@@ -53,8 +91,10 @@ static class Theme
         return p;
     }
 
+    /// <summary>Cadre arrondi ; rad en pixels à 100 % (mis à l'échelle ici).</summary>
     public static void Box(Graphics g, Rectangle r, Color fill, Color line, float rad)
     {
+        rad = S(rad);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         var rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1);
         using (var p = Round(rf, rad))
@@ -141,16 +181,18 @@ class VStack : Panel
     }
     protected override void OnLayout(LayoutEventArgs e)
     {
-        int y = Pad;
+        int y = Theme.S(Pad);
         foreach (Control c in Controls)
         {
             if (!c.Visible) continue;
             var t = c as TextLabel;
-            int h = t != null ? t.Need(Width - 2 * Pad) : c.Height;
-            c.SetBounds(Pad, y, Math.Max(1, Width - 2 * Pad), h);
-            y += h + Gap;
+            // Pad et Gap : pixels à 100 %, mis à l'échelle ici (toutes les piles d'un coup)
+            int pad = Theme.S(Pad), gap = Theme.S(Gap);
+            int h = t != null ? t.Need(Width - 2 * pad) : c.Height;
+            c.SetBounds(pad, y, Math.Max(1, Width - 2 * pad), h);
+            y += h + gap;
         }
-        int want = Math.Max(0, y - Gap + Pad);
+        int want = Math.Max(0, y - Theme.S(Gap) + Theme.S(Pad));
         if (Height != want) Height = want;
     }
 }
@@ -159,18 +201,19 @@ class VStack : Panel
 class HRow : Panel
 {
     public int Gap = 6;
-    public HRow() { Height = 34; }
+    public HRow() { Height = Theme.S(34); }
     protected override void OnLayout(LayoutEventArgs e)
     {
         var vis = new List<Control>();
         foreach (Control c in Controls) if (c.Visible) vis.Add(c);
         if (vis.Count == 0) return;
-        int w = (Width - Gap * (vis.Count - 1)) / vis.Count, x = 0;
+        int gap = Theme.S(Gap);
+        int w = (Width - gap * (vis.Count - 1)) / vis.Count, x = 0;
         for (int i = 0; i < vis.Count; i++)
         {
             int ww = i == vis.Count - 1 ? Width - x : w;
             vis[i].SetBounds(x, 0, ww, Height);
-            x += ww + Gap;
+            x += ww + gap;
         }
     }
     protected override void OnParentBackColorChanged(EventArgs e) { base.OnParentBackColorChanged(e); BackColor = Parent.BackColor; }
@@ -197,7 +240,7 @@ class FlatButton : Painted
 {
     public bool Primary, Round;
     bool hover, down;
-    public FlatButton(string text) { Text = text; Height = 34; Cursor = Cursors.Hand; }
+    public FlatButton(string text) { Text = text; Height = Theme.S(34); Cursor = Cursors.Hand; }
     protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
     protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
@@ -212,7 +255,7 @@ class FlatButton : Painted
         if (Primary && hover && Enabled) fill = Theme.Mix(fill, Color.White, 0.10);
         if (down && Enabled) fill = Theme.Mix(fill, Color.Black, 0.12);
         if (!Enabled) { fill = Theme.Mix(Under, fill, 0.45); line = Theme.Mix(Under, line, 0.45); text = Theme.Mix(Under, text, 0.45); }
-        float rad = Round ? Height / 2f : 7;
+        float rad = Round ? Height / 2f / Theme.Scale : 7;
         Theme.Box(e.Graphics, ClientRectangle, fill, line, rad);
         TextRenderer.DrawText(e.Graphics, Shown, Primary ? Theme.Bold : Font, ClientRectangle, text,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
@@ -222,7 +265,7 @@ class FlatButton : Painted
 class LinkButton : Painted
 {
     bool hover;
-    public LinkButton(string text) { Text = text; Height = 20; Cursor = Cursors.Hand; Font = Theme.Small; }
+    public LinkButton(string text) { Text = text; Height = Theme.S(20); Cursor = Cursors.Hand; Font = Theme.Small; }
     protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
     protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
@@ -238,7 +281,7 @@ class Toggle : Painted
 {
     bool on;
     public event EventHandler Changed;
-    public Toggle(string text, bool initial) { Text = text; on = initial; Height = 24; Cursor = Cursors.Hand; }
+    public Toggle(string text, bool initial) { Text = text; on = initial; Height = Theme.S(24); Cursor = Cursors.Hand; }
     public bool Checked
     {
         get { return on; }
@@ -248,15 +291,16 @@ class Toggle : Painted
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        var r = new Rectangle(0, (Height - 16) / 2, 16, 16);
+        int box = Theme.S(16);
+        var r = new Rectangle(0, (Height - box) / 2, box, box);
         Theme.Box(g, r, on ? Theme.Accent : Theme.Field, on ? Theme.Accent : Theme.FieldLine, 4);
         if (on)
-            using (var p = new Pen(Theme.Bg, 2f))
+            using (var p = new Pen(Theme.Bg, Theme.S(2f)))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.DrawLines(p, new[] { new PointF(r.X + 3.5f, r.Y + 8.5f), new PointF(r.X + 6.5f, r.Y + 11.5f), new PointF(r.X + 12.5f, r.Y + 4.5f) });
+                g.DrawLines(p, new[] { new PointF(r.X + Theme.S(3.5f), r.Y + Theme.S(8.5f)), new PointF(r.X + Theme.S(6.5f), r.Y + Theme.S(11.5f)), new PointF(r.X + Theme.S(12.5f), r.Y + Theme.S(4.5f)) });
             }
-        TextRenderer.DrawText(g, Text, Font, new Rectangle(24, 0, Width - 24, Height), Enabled ? Theme.Muted : Theme.Mix(Theme.Card, Theme.Muted, 0.5),
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(Theme.S(24), 0, Width - Theme.S(24), Height), Enabled ? Theme.Muted : Theme.Mix(Theme.Card, Theme.Muted, 0.5),
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
     protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); Cursor = Enabled ? Cursors.Hand : Cursors.Default; Invalidate(); }
@@ -348,7 +392,7 @@ class Field : Panel
     public Field(string placeholder)
     {
         hint = placeholder;
-        Height = 34;
+        Height = Theme.S(34);
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
         BackColor = Theme.Field;
         Box.BorderStyle = BorderStyle.None; Box.BackColor = Theme.Field; Box.ForeColor = Theme.Text; Box.Font = Theme.Body;
@@ -360,7 +404,7 @@ class Field : Panel
     }
     protected override void OnLayout(LayoutEventArgs e)
     {
-        Box.SetBounds(10, (Height - Box.PreferredHeight) / 2 + 1, Width - 20, Box.PreferredHeight);
+        Box.SetBounds(Theme.S(10), (Height - Box.PreferredHeight) / 2 + 1, Width - Theme.S(20), Box.PreferredHeight);
     }
     protected override void OnPaintBackground(PaintEventArgs e)
     {
@@ -388,9 +432,9 @@ class Picker : FlatButton
     protected override void OnPaint(PaintEventArgs e)
     {
         Theme.Box(e.Graphics, ClientRectangle, Enabled ? Theme.Field : Theme.Mix(Under, Theme.Field, 0.45), Theme.FieldLine, 7);
-        TextRenderer.DrawText(e.Graphics, Shown, Font, new Rectangle(10, 0, Width - 34, Height), Enabled ? Theme.Text : Theme.Muted,
+        TextRenderer.DrawText(e.Graphics, Shown, Font, new Rectangle(Theme.S(10), 0, Width - Theme.S(34), Height), Enabled ? Theme.Text : Theme.Muted,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
-        TextRenderer.DrawText(e.Graphics, "▾", Font, new Rectangle(Width - 26, 0, 20, Height), Theme.Muted,
+        TextRenderer.DrawText(e.Graphics, "▾", Font, new Rectangle(Width - Theme.S(26), 0, Theme.S(20), Height), Theme.Muted,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
     }
     protected override void OnClick(EventArgs e)
@@ -401,17 +445,17 @@ class Picker : FlatButton
         // par choix, et l'application ne répondait plus pendant plusieurs secondes (18/11)
         if (Items.Count > 30) { ShowList(); return; }
         var menu = new ContextMenuStrip { Renderer = new DarkMenu(), ShowImageMargin = false, Font = Theme.Body,
-                                          BackColor = Theme.Field, ForeColor = Theme.Text, MaximumSize = new Size(Width, 420) };
+                                          BackColor = Theme.Field, ForeColor = Theme.Text, MaximumSize = new Size(Width, Theme.S(420)) };
         for (int i = 0; i < Items.Count; i++)
         {
             int k = i;
             var it = new ToolStripMenuItem(Labels[i]) { ForeColor = Theme.Text, Checked = i == sel, AutoSize = false,
-                                                        Width = Width - 4, Height = 28 };
+                                                        Width = Width - Theme.S(4), Height = Theme.S(28) };
             it.Click += (s, a) => Index = k;
             menu.Items.Add(it);
         }
         menu.Closed += (s, a) => BeginInvoke(new Action(menu.Dispose));
-        menu.Show(this, new Point(0, Height + 2));
+        menu.Show(this, new Point(0, Height + Theme.S(2)));
     }
 
     /// <summary>Ouvre la liste comme un clic (captures de test).</summary>
@@ -419,10 +463,10 @@ class Picker : FlatButton
 
     void ShowList()
     {
-        const int row = 28;
+        int row = Theme.S(28);
         var lb = new ListBox { DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = row, BorderStyle = BorderStyle.None, IntegralHeight = false,
                                BackColor = Theme.Field, ForeColor = Theme.Text, Font = Theme.Body,
-                               Size = new Size(Math.Max(120, Width - 4), Math.Min(420, Items.Count * row + 2)) };
+                               Size = new Size(Math.Max(Theme.S(120), Width - Theme.S(4)), Math.Min(Theme.S(420), Items.Count * row + 2)) };
         var labels = Labels.Count == Items.Count ? Labels : Items;
         lb.BeginUpdate();
         lb.Items.AddRange(labels.Cast<object>().ToArray());
@@ -434,7 +478,7 @@ class Picker : FlatButton
             bool on = (e.State & DrawItemState.Selected) != 0;
             using (var b = new SolidBrush(on ? Theme.Mix(Theme.Field, Theme.Accent, 0.25) : Theme.Field)) e.Graphics.FillRectangle(b, e.Bounds);
             TextRenderer.DrawText(e.Graphics, (e.Index == sel ? "✓  " : "") + labels[e.Index], Theme.Body,
-                new Rectangle(e.Bounds.X + (e.Index == sel ? 6 : 22), e.Bounds.Y, e.Bounds.Width - 28, e.Bounds.Height), Theme.Text,
+                new Rectangle(e.Bounds.X + Theme.S(e.Index == sel ? 6 : 22), e.Bounds.Y, e.Bounds.Width - Theme.S(28), e.Bounds.Height), Theme.Text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         };
         var host = new ToolStripControlHost(lb) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = lb.Size };
@@ -450,7 +494,7 @@ class Picker : FlatButton
         };
         drop.Opened += (s, a) => { Theme.DarkScroll(lb); lb.Focus(); };
         drop.Closed += (s, a) => BeginInvoke(new Action(drop.Dispose));
-        drop.Show(this, new Point(0, Height + 2));
+        drop.Show(this, new Point(0, Height + Theme.S(2)));
     }
 }
 

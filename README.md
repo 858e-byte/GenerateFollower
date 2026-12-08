@@ -5,7 +5,10 @@ RaceMenu shows (its *Export Head*). A Windows application, the **Follower Builde
 the Creation Kit would), previews the head and body in 3D, lets you pick a skin per follower (UBE, CBBE/3BA, BHUNP,
 HIMBO) and builds an ESL follower pack to install with Vortex or Mod Organizer 2.
 
-Status: **1.4.0** (1.4.0: the Builder opens in its own native Windows window, without Microsoft Edge or WebView2, with
+Status: **1.4.1** (1.4.1: COTR races (Charmers of the Reach) and other races whose body comes through their armor race,
+COTR-patched skins, head check at the end of the build, "Clear cache"; fixes for a freeze at dialogue (expression files
+that don't match their mesh), white face and bald COTR followers, empty script property errors in Papyrus.0.log;
+1.4.0: the Builder opens in its own native Windows window, without Microsoft Edge or WebView2, with
 its own OpenGL 3D preview (it can be turned off); Spanish, Russian, Chinese, Japanese and Korean; skin colour; fixed
 stats; head of another preset (experimental); repair of faces damaged by the RaceMenu 0.5 export; OSkin NG and FOMOD
 skin archives; optional neck shine blend; 1.3.0: the workshop (one station at a time), added hairstyle, sheets of

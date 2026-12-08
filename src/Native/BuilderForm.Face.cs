@@ -176,7 +176,7 @@ public sealed partial class BuilderForm
         var box = new VStack { CardLook = true, Pad = 10, Gap = 6, Fill = Theme.Mix(Theme.Card, Theme.Accent, 0.06), Border = Theme.Accent };
         box.BackColor = box.Fill;
         box.Controls.Add(new TextLabel { Text = L.T("Tête d'un autre preset (sans Export Head)") + "  [" + L.T("expérimental") + "]", Font = Theme.Bold });
-        var row = new HRow { Height = 34 };
+        var row = new HRow { Height = Theme.S(34) };
         if (d != null)
         {
             // visage non écrit (export du donneur fait ailleurs) : le dire ici, pas seulement dans les détails techniques
@@ -216,7 +216,7 @@ public sealed partial class BuilderForm
                     donors.Select(x => Str(x, "nom") + " (" + Str(x, "race") + " · " + L.T("{0}/{1} pièces en commun", Num(x, "communes") ?? 0, Num(list, "pieces") ?? 0) + ")"
                         + (x["visage"] is JsonValue fv && fv.TryGetValue<bool>(out var ok) && !ok ? "  ⚠ " + L.T("visage non transférable") : "")).ToList());
                 pick.Index = Math.Max(0, d != null ? pick.Items.IndexOf(Str(d, "id")) : 0);
-                var use = new FlatButton(L.T("Prendre cette tête")) { Width = 180, Primary = true };
+                var use = new FlatButton(L.T("Prendre cette tête")) { Width = Theme.S(180), Primary = true };
                 use.Click += async (_, _) => { if (pick.Value is { Length: > 0 } v) { use.Enabled = false; use.Text = L.T("Génération…"); await SetDonor(v); } };
                 box.Controls.Add(new FixedEndRow(pick, use));
             }
@@ -263,7 +263,7 @@ public sealed partial class BuilderForm
     {
         readonly Field input = new("");
         public string Value => input.Box.Text;
-        public TextAskDialog(string title, string question) : base(title, new Size(640, 230))
+        public TextAskDialog(string title, string question) : base(title, Theme.S(640, 230))
         {
             var v = new VStack { Dock = DockStyle.Top, BackColor = Theme.Bg, Gap = 10 };
             v.Controls.Add(new TextLabel { Text = question, ForeColor = Theme.Muted });

@@ -44,7 +44,7 @@ public sealed partial class BuilderForm
     sealed class BatchDialog : DarkDialog
     {
         readonly BuilderForm f;
-        public BatchDialog(BuilderForm f) : base(L.T("Plusieurs followers"), new Size(760, 720))
+        public BatchDialog(BuilderForm f) : base(L.T("Plusieurs followers"), Theme.S(760, 720))
         {
             this.f = f;
             var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Bg };
@@ -65,7 +65,7 @@ public sealed partial class BuilderForm
             v.Controls.Add(copy);
             var archs = (f.opts!["archetypes"] as JsonArray ?? []).OfType<JsonObject>().ToList();
             var arch = GroupedPicker(archs, L.T("Choisir un archétype…"), "");
-            var apply = new FlatButton(L.T("Appliquer aux presets affichés")) { Width = 260, Enabled = ids.Count > 0 };
+            var apply = new FlatButton(L.T("Appliquer aux presets affichés")) { Width = Theme.S(260), Enabled = ids.Count > 0 };
             apply.Click += async (_, _) =>
             {
                 var a = archs.FirstOrDefault(x => Str(x, "id") == arch.Value);
@@ -76,16 +76,16 @@ public sealed partial class BuilderForm
             v.Controls.Add(new FixedEndRow(arch, apply));
             if (Bool(f.opts, "experimental")) DonorPart(v);
             scroll.Controls.Add(v);
-            scroll.Resize += (_, _) => v.Width = scroll.ClientSize.Width - 4;
+            scroll.Resize += (_, _) => v.Width = scroll.ClientSize.Width - Theme.S(4);
             Body.Controls.Add(scroll);
             AddButton(L.T("Fermer"), DialogResult.OK, true);
-            Shown += (_, _) => { v.Width = scroll.ClientSize.Width - 4; Theme.DarkScroll(scroll); };
+            Shown += (_, _) => { v.Width = scroll.ClientSize.Width - Theme.S(4); Theme.DarkScroll(scroll); };
         }
 
         async Task Run(JsonObject body, string question)
         {
             var ids = f.ShownIds();
-            if (ids.Count == 0 || new ConfirmDialog(L.T("Plusieurs followers"), question) { Size = new Size(640, 260) }.ShowDialog(this) != DialogResult.OK) return;
+            if (ids.Count == 0 || new ConfirmDialog(L.T("Plusieurs followers"), question) { Size = Theme.S(640, 260) }.ShowDialog(this) != DialogResult.OK) return;
             body["ids"] = new JsonArray(ids.Select(x => (JsonNode)x).ToArray());
             try
             {
@@ -184,7 +184,7 @@ public sealed partial class BuilderForm
     {
         readonly BuilderForm f;
         readonly VStack v = new() { BackColor = Theme.Bg, Gap = 10 };
-        public PacksDialog(BuilderForm f, List<JsonObject> packs) : base(L.T("Mes packs"), new Size(860, 640))
+        public PacksDialog(BuilderForm f, List<JsonObject> packs) : base(L.T("Mes packs"), Theme.S(860, 640))
         {
             this.f = f;
             var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Bg };
@@ -192,7 +192,7 @@ public sealed partial class BuilderForm
             // cartes à la nouvelle largeur, puis la liste refaite avec leurs nouvelles hauteurs
             void Relayout()
             {
-                v.Width = scroll.ClientSize.Width - 4;
+                v.Width = scroll.ClientSize.Width - Theme.S(4);
                 foreach (Control c in v.Controls) c.PerformLayout();
                 v.PerformLayout();
             }
@@ -211,7 +211,7 @@ public sealed partial class BuilderForm
             foreach (Control c in v.Controls.Cast<Control>().ToList()) c.Dispose();
             v.Controls.Clear();
             // fiches de plusieurs followers en un fichier : celles des validés (ici) ou d'un pack (sur sa carte)
-            var bar = new HRow { Height = 34 };
+            var bar = new HRow { Height = Theme.S(34) };
             var exp = new FlatButton(L.T("Exporter les fiches des validés"));
             exp.Click += async (_, _) => await f.ExportSheets(this, "", L.T("validés"));
             var imp = new FlatButton(L.T("Importer des fiches…"));

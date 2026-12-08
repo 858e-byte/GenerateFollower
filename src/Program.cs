@@ -93,6 +93,20 @@ try
                     "mods_index" => NativeTools.ModsIndex(a[1], a[2]),
                     // repare_tete <export.nif> <sortie.nif> : ExportRepair (rien d'écrit si l'export est sain)
                     "repare_tete" => RepairHead(ctx, a[1], a[2]),
+                    // raccord <race> <M|F> <sortie> [--ecrire] : tête de la race recolorée au cou pour rejoindre son corps (NeckMatch)
+                    "raccord" => NeckMatch.Run(ctx, a[1], a[2], a[3], a.Contains("--ecrire")),
+                    // teinte_cou <export.nif> <race> : image de teinte d'un export RaceMenu au cou contre la couleur de peau du preset
+                    "teinte_cou" => NeckMatch.TintAtNeck(ctx, a[1], a[2]),
+                    // shader_nif <nif>… : réglages du shader (brillance, reflet, éclairage doux, drapeaux) de la forme principale
+                    "shader_nif" => NeckMatch.ShaderInfo(a.Skip(1)),
+                    // formes_nif <nif>… : chaque forme (sommets, shader, drapeaux, textures)
+                    "formes_nif" => NeckMatch.ShapesInfo(a.Skip(1)),
+                    // diff_dds <a.dds> <b.dds> <sortie.png> [tête.nif] : où b diffère de a (bandes, image, distance au raccord du cou)
+                    "diff_dds" => NeckMatch.DiffDds(a[1], a[2], a[3], a.Length > 4 ? a[4] : null),
+                    // transfert_tete <source.nif> <cible.nif> <sortie> [--ecrire] [--taille N] src.dds=cible_rel.dds… : peau projetée (HeadTransfer)
+                    "transfert_tete" => HeadTransfer.Run(ctx, a[1], a[2], a[3], int.TryParse(Opt(a, "--taille"), out var ts) ? ts : 2048, a.Contains("--ecrire"),
+                        a.Skip(4).Where(x => x.Contains('=')).ToList(), Opt(a, "--origine"), Opt(a, "--garder"),
+                        float.TryParse(Opt(a, "--proche"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pr) ? pr : 0.6f),
                     // exports_abimes <dossier> : exports que ExportRepair réparerait
                     "exports_abimes" => string.Join("\n", Directory.EnumerateFiles(a[1], "*.nif", SearchOption.AllDirectories).Select(f => (f, d: ExportRepair.Damaged(ctx, f))).Where(x => x.d.Count > 0).Select(x => x.f + " : " + string.Join(", ", x.d)).Append("fini")),
                     "copy_assets" => NativeTools.CopyAssets(ctx, ListOf(a[1]), a[2], Opt(a, "--sous-dossier"), Opt(a, "--manifeste")),

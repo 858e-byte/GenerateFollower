@@ -80,7 +80,7 @@ public sealed partial class BuilderForm
             try { r = await Api("api/update"); } catch (Exception e) when (e is not OutOfMemoryException) { }
             if (Bool(r, "nouvelle") && Str(r, "url") is { Length: > 0 } url && url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                var link = new LinkButton(L.T("Nouvelle version {0} disponible", Str(r, "derniere"))) { Width = 240, Height = 34, Margin = new Padding(6, 0, 0, 0), ForeColor = Theme.Warn };
+                var link = new LinkButton(L.T("Nouvelle version {0} disponible", Str(r, "derniere"))) { Width = Theme.S(240), Height = Theme.S(34), Margin = Theme.S(6, 0, 0, 0), ForeColor = Theme.Warn };
                 link.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception) { } };
                 bar.Controls.Add(link);
                 return;
@@ -113,23 +113,26 @@ public sealed partial class BuilderForm
         bool closing;
         public JsonObject? Saved;
 
-        public SettingsDialog(BuilderForm f, JsonObject r) : base(L.T("Réglages"), new Size(860, 700))
+        public SettingsDialog(BuilderForm f, JsonObject r) : base(L.T("Réglages"), Theme.S(860, 700))
         {
             this.f = f;
             scroll.Controls.Add(v);
-            scroll.Resize += (_, _) => v.Width = scroll.ClientSize.Width - 4;
+            scroll.Resize += (_, _) => v.Width = scroll.ClientSize.Width - Theme.S(4);
             Body.Controls.Add(scroll);
-            var save = new FlatButton(L.T("Enregistrer")) { Width = 160, Primary = true, Margin = new Padding(8, 0, 0, 0) };
+            var save = new FlatButton(L.T("Enregistrer")) { Width = Theme.S(160), Primary = true, Margin = Theme.S(8, 0, 0, 0) };
             save.Click += async (_, _) => await Save(save);
             Buttons.Controls.Add(save);
-            var close = new FlatButton(L.T("Fermer")) { Width = 120, Margin = new Padding(8, 0, 0, 0) };
+            var close = new FlatButton(L.T("Fermer")) { Width = Theme.S(120), Margin = Theme.S(8, 0, 0, 0) };
             close.Click += (_, _) => Close();
             Buttons.Controls.Add(close);
-            var diag = new FlatButton(L.T("Rapport de diagnostic")) { Width = 220, Margin = new Padding(8, 0, 0, 0) };
+            var diag = new FlatButton(L.T("Rapport de diagnostic")) { Width = Theme.S(220), Margin = Theme.S(8, 0, 0, 0) };
             diag.Click += async (_, _) => await Diagnostic(diag);
             Buttons.Controls.Add(diag);
+            var clear = new FlatButton(L.T("Vider le cache")) { Width = Theme.S(180), Margin = Theme.S(8, 0, 0, 0) };
+            clear.Click += async (_, _) => await ClearCache(clear);
+            Buttons.Controls.Add(clear);
             Render(r);
-            Shown += (_, _) => { v.Width = scroll.ClientSize.Width - 4; v.PerformLayout(); Theme.DarkScroll(scroll); };
+            Shown += (_, _) => { v.Width = scroll.ClientSize.Width - Theme.S(4); v.PerformLayout(); Theme.DarkScroll(scroll); };
             FormClosing += (_, e) =>
             {
                 if (closing || CurrentValues() == shownValues) return;
@@ -211,6 +214,21 @@ public sealed partial class BuilderForm
             }
             catch (Exception e) when (e is not OutOfMemoryException) { new MessageDialog(L.T("Erreur"), e.Message).ShowDialog(this); }
             if (b != null) { b.Enabled = true; b.Text = label!; }
+        }
+
+        /// <summary>Têtes, teintes et aperçus générés supprimés (/api/clear-cache), refaits à la demande.</summary>
+        async Task ClearCache(FlatButton b)
+        {
+            if (new ConfirmDialog(L.T("Vider le cache"), L.T("Supprimer les têtes, teintes et aperçus générés ? Ils seront refaits à la prochaine ouverture d'un follower ou au prochain build. Choix des followers, réglages, exports RaceMenu et packs construits ne sont pas touchés.")).ShowDialog(this) != DialogResult.OK) return;
+            var label = b.Text;
+            b.Enabled = false; b.Text = L.T("Suppression…");
+            try
+            {
+                var r = await f.Api("api/clear-cache", new JsonObject());
+                new MessageDialog(L.T("Vider le cache"), Str(r, "texte")).ShowDialog(this);
+            }
+            catch (Exception e) when (e is not OutOfMemoryException) { new MessageDialog(L.T("Erreur"), e.Message).ShowDialog(this); }
+            b.Enabled = true; b.Text = label;
         }
 
         async Task Diagnostic(FlatButton b)

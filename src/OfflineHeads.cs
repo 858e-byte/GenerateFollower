@@ -69,14 +69,16 @@ public static class OfflineHeads
             var name = job["name"]!.GetValue<string>();
             var outFile = Path.Combine(job["out"]!.GetValue<string>(), name + ".json");
             var import = JsonNode.Parse(File.ReadAllText(hp))?["import"]?.GetValue<string>();
-            var newest = new[] { ctx.PresetPath(preset), hp, import }.Where(p => p != null && File.Exists(p)).Max(p => File.GetLastWriteTimeUtc(p!));
-            if (File.Exists(outFile) && File.GetLastWriteTimeUtc(outFile) > newest) { kept++; continue; }
+            // empreinte des sources (chemin, taille, date) : refaite dès qu'une source change, même vers une date plus ancienne
+            var stamp = SourceStamp.Of([ctx.PresetPath(preset), hp, import]);
+            if (SourceStamp.Fresh(outFile, stamp)) { kept++; continue; }
             try
             {
                 var mesh = heads.Mesh(preset, job["race"]!.GetValue<string>(), hp, $@"Data\SKSE\Plugins\CharGen\{name}.dds");
                 var tmp = outFile + ".tmp";
                 File.WriteAllText(tmp, mesh.ToJsonString());
                 File.Move(tmp, outFile, true);
+                SourceStamp.Save(outFile, stamp);
                 made++;
             }
             catch (Exception e) when (e is not OutOfMemoryException)

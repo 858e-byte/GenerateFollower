@@ -151,6 +151,7 @@ public class Standalone(Context ctx, SkyrimMod mod)
             Files.Add(model.DataRelativePath.Path);
             copy.Model!.File = Moved(model.DataRelativePath.Path, "meshes");
         }
+        DropMismatchedTris(copy, hp.Model?.File?.DataRelativePath.Path);
         foreach (var part in copy.Parts)
             if (part.FileName is { } f)
             {
@@ -158,6 +159,52 @@ public class Standalone(Context ctx, SkyrimMod mod)
                 part.FileName = Moved(f.DataRelativePath.Path, "meshes");
             }
         return copy;
+    }
+
+    /// <summary>Lignes du rapport : fichiers .tri retirés de nos copies de headparts (DropMismatchedTris).</summary>
+    public List<string> TriNotes { get; } = [];
+
+    /// <summary>
+    /// Un .tri (race, expressions, CharGen) dont le nombre de sommets n'est pas celui du mesh du headpart est retiré de notre
+    /// copie. Le jeu applique les expressions du .tri au mesh sans vérifier : il écrit au-delà du mesh à l'ouverture du
+    /// dialogue et FIGE le jeu (cotr-male, 07/12 : barbe 00DZB_HumanBeard029corsvep de COR SV Beards, mesh 587 sommets,
+    /// .tri BeardShort01 de 2222 sommets). Sans .tri la pièce ne suit plus la bouche, sans autre effet.
+    /// </summary>
+    void DropMismatchedTris(HeadPart copy, string? model)
+    {
+        if (model == null || copy.Parts.Count == 0) return;
+        int meshVerts;
+        try
+        {
+            var path = ctx.FindFile(Path.Combine("meshes", Under(model, "meshes")));
+            if (path == null) return;
+            var shapes = Nif.Load(path).Shapes.ToList();
+            if (shapes.Count == 0) return;
+            meshVerts = shapes.Max(s => s.VertexCount);
+        }
+        catch (Exception e) when (e is GfException or IOException) { return; }
+        foreach (var part in copy.Parts.ToList())
+        {
+            if (part.FileName is not { } f) continue;
+            var rel = f.DataRelativePath.Path;
+            var tri = ctx.FindFile(Path.Combine("meshes", Under(rel, "meshes")));
+            if (tri == null || TriVertexCount(tri) is not int n || n == meshVerts) continue;
+            copy.Parts.Remove(part);
+            TriNotes.Add(L.T("TRI     {0} : {1} retiré ({2} sommets, mesh {3}) : figerait le jeu au dialogue", copy.EditorID ?? "", rel, n, meshVerts));
+        }
+    }
+
+    /// <summary>Nombre de sommets d'un .tri (en-tête FRTRI003), null s'il est illisible.</summary>
+    static int? TriVertexCount(string path)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var h = new byte[12];
+            if (fs.Read(h, 0, 12) < 12 || System.Text.Encoding.ASCII.GetString(h, 0, 8) != "FRTRI003") return null;
+            return BitConverter.ToInt32(h, 8);
+        }
+        catch (IOException) { return null; }
     }
 
     /// <summary>TextureSet d'un plugin autorisé tel quel, sinon notre copie ; ses textures sont copiées dans le mod.</summary>

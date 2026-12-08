@@ -1313,5 +1313,21 @@
  "Non : pas de vue 3D de la tête ni du corps, pour les cartes graphiques avec peu de mémoire vidéo ou quand Skyrim tourne à côté. Le reste du Builder fonctionne pareil et les packs construits sont identiques.": "いいえ：頭と体の 3D 表示なし。ビデオメモリの少ないグラフィックカードや、Skyrim を同時に動かすときに。Builder のほかの機能は同じで、作られるパックも同一です。",
  "Aperçu 3D désactivé (Réglages).": "3D プレビューはオフです（設定）。",
  "Tu peux désactiver l'aperçu 3D dans les Réglages ; le reste du Builder marche pareil.": "3D プレビューは設定でオフにできます。Builder のほかの機能は同じように使えます。",
- "Taille : {0}": "身長：{0}"
+ "Taille : {0}": "身長：{0}",
+ "ATTENTION {0}  overlays au-delà du nombre réglé dans skee64.ini (iNumOverlays), absents du follower : {1}": "警告 {0}  skee64.ini の設定数（iNumOverlays）を超える overlay はフォロワーに付きません：{1}",
+ "Cache vidé : {0} fichiers ({1} Mo), {2} en cours d'utilisation laissés": "キャッシュを削除しました：{0} ファイル（{1} MB）、使用中の {2} ファイルは残しました",
+ "Cache vidé : {0} fichiers ({1} Mo).": "キャッシュを削除しました：{0} ファイル（{1} MB）。",
+ "{0} fichiers en cours d'utilisation n'ont pas pu être supprimés.": "使用中の {0} ファイルは削除できませんでした。",
+ "Les têtes, teintes et aperçus seront refaits à la prochaine ouverture d'un follower ou au prochain build. Rien d'autre n'est supprimé : choix des followers, réglages, exports RaceMenu et packs construits restent en place.": "頭部、顔の色調、プレビューは次にフォロワーを開くかビルドしたときに作り直されます。ほかは何も削除されません：フォロワーの選択、設定、RaceMenu のエクスポート、ビルド済みのパックはそのままです。",
+ "Vider le cache": "キャッシュを削除",
+ "Suppression…": "削除中…",
+ "Supprimer les têtes, teintes et aperçus générés ? Ils seront refaits à la prochaine ouverture d'un follower ou au prochain build. Choix des followers, réglages, exports RaceMenu et packs construits ne sont pas touchés.": "生成された頭部、顔の色調、プレビューを削除しますか？次にフォロワーを開くかビルドしたときに作り直されます。フォロワーの選択、設定、RaceMenu のエクスポート、ビルド済みのパックには触れません。",
+ "Supprime les têtes, teintes et aperçus générés ; ils sont refaits à la demande.": "生成された頭部、顔の色調、プレビューを削除します。必要なときに作り直されます。",
+ "SKIN    {0}  tête COTR : le visage du skin n'est pas fait pour elle, visage COTR gardé (corps seulement)": "SKIN    {0}  COTR の頭部：スキンの顔はこの頭部用ではないため COTR の顔を維持（体のみ）",
+ "SKIN    {0}  tête COTR : visage {1} du skin (tête du follower : {2})": "SKIN    {0}  COTR の頭部：スキンの顔 {1} を使用（フォロワーの頭部：{2}）",
+ "TRI     {0} : {1} retiré ({2} sommets, mesh {3}) : figerait le jeu au dialogue": "TRI     {0} : {1} を削除（頂点 {2}、メッシュ {3}）：会話でゲームが固まるため",
+ "EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)": "EXPORT  {0}  シェイプ {1} は元の名前のまま（パーツは未コピー：{2} はプラグインにない）",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "ゲーム内で頭部が拒否される可能性が高い（顔が白い、またはデフォルトの頭）：NPC に同名パーツのない FaceGen シェイプ：{0}",
+ "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "ゲーム内で頭部が拒否される可能性が高い（顔が白い、またはデフォルトの頭）：FaceGen にない NPC のパーツ：{0}",
+ "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "FaceGen チェック：{0} 個の頭部を確認、{1} 個に問題"
 }

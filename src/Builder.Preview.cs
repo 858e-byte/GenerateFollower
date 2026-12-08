@@ -36,8 +36,12 @@ public static partial class Builder
         {
             // l'aperçu montre la tête réparée, comme au build
             var copy = Path.Combine(Context.Dir(Path.Combine(ctx.WorkDir, "heads_offline")), $"reparee_{row.Id}.nif");
-            if (!File.Exists(copy) || File.GetLastWriteTimeUtc(copy) < File.GetLastWriteTimeUtc(export))
+            var stamp = SourceStamp.Of([export]);
+            if (!SourceStamp.Fresh(copy, stamp))
+            {
                 File.WriteAllBytes(copy, ExportRepair.Repair(ctx, File.ReadAllBytes(export), out _));
+                SourceStamp.Save(copy, stamp);
+            }
             return copy;
         }
         return export ?? HeadNif(ctx, row);
@@ -58,9 +62,9 @@ public static partial class Builder
         if (HeadWrite.DonorRow(ctx, row) is not { } donor) return null;
         var copy = Path.Combine(Context.Dir(Path.Combine(ctx.WorkDir, "heads_offline")), $"donneur_{row.Id}.nif");
         var logPath = copy + ".txt";
-        var sources = new[] { export, ctx.PresetPath(row.Preset), ctx.PresetPath(donor.Preset), Path.Combine(ctx.WorkDir, "headparts", row.Id + ".json") }
-            .Where(File.Exists).Select(File.GetLastWriteTimeUtc).Append(File.GetLastWriteTimeUtc(ToolFile)).Max();
-        if (File.Exists(copy) && File.Exists(logPath) && File.GetLastWriteTimeUtc(copy) > sources && File.ReadAllText(logPath).Contains($"[{donor.Id}]"))
+        // empreinte des sources (et de l'outil : aperçus refaits après une mise à jour), pas seulement « plus récentes »
+        var stamp = SourceStamp.Of([export, ctx.PresetPath(row.Preset), ctx.PresetPath(donor.Preset), Path.Combine(ctx.WorkDir, "headparts", row.Id + ".json"), ToolFile], donor.Id);
+        if (SourceStamp.Fresh(copy, stamp) && File.Exists(logPath) && File.ReadAllText(logPath).Contains($"[{donor.Id}]"))
             return (copy, File.ReadAllText(logPath));
         File.Copy(export, copy, true);
         string log;
@@ -68,6 +72,7 @@ public static partial class Builder
         catch (GfException e) { log = "ERREUR " + e.Message; }
         File.WriteAllText(logPath, $"[{donor.Id}]\n" + log);
         File.SetLastWriteTimeUtc(copy, DateTime.UtcNow);
+        SourceStamp.Save(copy, stamp);
         return (copy, log);
     }
 
@@ -146,8 +151,11 @@ public static partial class Builder
         if (nif.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) return nif;
         // version du format : v2 = teinte FaceGen (tint) ; v3 = position par l'os de la tête (yeux de thorRg sous la
         // tête). Les anciens JSON en cache sont refaits.
-        var outFile = Path.Combine(Context.Dir(Path.Combine(cache, "mesh")), Hash(nif + "|v7") + ".json");   // v4 : hairTint ; v5 : normal, spéculaire ; v6 : peau (os, poids) ; v7 : poids des NiTriShape, parents des os
-        if (!File.Exists(outFile) || File.GetLastWriteTimeUtc(outFile) < File.GetLastWriteTimeUtc(nif))
+        // taille et date du .nif dans la clé : un export remplacé par un fichier à date plus ancienne (téléchargé avec un
+        // preset du même nom) donnait l'ancienne géométrie (05/12)
+        var fi = new FileInfo(nif);
+        var outFile = Path.Combine(Context.Dir(Path.Combine(cache, "mesh")), Hash($"{nif}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}|v7") + ".json");   // v4 : hairTint ; v5 : normal, spéculaire ; v6 : peau (os, poids) ; v7 : poids des NiTriShape, parents des os
+        if (!File.Exists(outFile))
         {
             if (Context.PythonEngine) Py.Run(ctx, "export_mesh.py", nif, outFile);
             else File.WriteAllText(outFile, NativeTools.ExportMesh(nif).ToJsonString());
@@ -211,7 +219,8 @@ public static partial class Builder
 
         foreach (var link in skin.Armature)
         {
-            if (!ctx.Cache.TryResolve<IArmorAddonGetter>(link.FormKey, out var aa) || !ForRace(aa, race.FormKey)) continue;
+            // race du follower, sinon sa race d'armure pour les emplacements qu'aucune pièce de sa race ne couvre (COTR)
+            if (!ctx.Cache.TryResolve<IArmorAddonGetter>(link.FormKey, out var aa) || !Skins.AppliesTo(ctx, skin, aa, race)) continue;
             var flags = aa.BodyTemplate?.FirstPersonFlags ?? 0;
             if ((flags & slots) == 0 || (flags & (BipedObjectFlag.Head | BipedObjectFlag.Hair)) != 0 || (flags & seen & slots) != 0) continue;
             seen |= flags & slots;

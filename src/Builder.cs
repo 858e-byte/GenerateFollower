@@ -226,6 +226,11 @@ public static partial class Builder
                 }
                 return;
 
+            case "clear-cache" when post:
+                // « Vider le cache » (réglages) : têtes et teintes générées, aperçus convertis ; tout est refait à la demande
+                Send(c, 200, ClearCache(ctx));
+                return;
+
             case "diagnostic" when post:
                 // Rapport de diagnostic (bêta) : ZIP dans le dossier de sortie, à joindre à un retour
                 {
@@ -293,7 +298,9 @@ public static partial class Builder
                         var tex = vals.LastOrDefault(v => v.Key == 9 && v.Index == 0)?.Data?.GetValue<string>();
                         if (alpha <= 0.001f || string.IsNullOrWhiteSpace(tex) || Overlays.NormTexture(tex).EndsWith(@"overlays\default.dds", StringComparison.OrdinalIgnoreCase)) continue;
                         int? color = vals.LastOrDefault(v => v.Key == 7)?.Data is { } col ? unchecked((int)(long)col.GetValue<double>()) & 0xFFFFFF : null;
-                        layers.Add(new JsonObject { ["node"] = g.G.Key, ["tex"] = Overlays.NormTexture(tex), ["color"] = color, ["alpha"] = alpha });
+                        var layer = new JsonObject { ["node"] = g.G.Key, ["tex"] = Overlays.NormTexture(tex), ["color"] = color, ["alpha"] = alpha };
+                        Overlays.AddGlow(layer, vals);
+                        layers.Add(layer);
                     }
                     Send(c, 200, layers);
                 }
@@ -316,7 +323,9 @@ public static partial class Builder
                         var tex = vals.LastOrDefault(v => v.Key == 9 && v.Index == 0)?.Data?.GetValue<string>();
                         if (alpha <= 0.001f || string.IsNullOrWhiteSpace(tex) || Overlays.NormTexture(tex).EndsWith(@"overlays\default.dds", StringComparison.OrdinalIgnoreCase)) continue;
                         int? color = vals.LastOrDefault(v => v.Key == 7)?.Data is { } col ? unchecked((int)(long)col.GetValue<double>()) & 0xFFFFFF : null;
-                        layers.Add(new JsonObject { ["node"] = g.G.Key, ["zone"] = g.M.Groups[1].Value.ToLowerInvariant(), ["tex"] = Overlays.NormTexture(tex), ["color"] = color, ["alpha"] = alpha });
+                        var layer = new JsonObject { ["node"] = g.G.Key, ["zone"] = g.M.Groups[1].Value.ToLowerInvariant(), ["tex"] = Overlays.NormTexture(tex), ["color"] = color, ["alpha"] = alpha };
+                        Overlays.AddGlow(layer, vals);
+                        layers.Add(layer);
                     }
                     Send(c, 200, layers);
                 }
@@ -495,10 +504,13 @@ public static partial class Builder
                         var eff = HeadParts.Effective(ctx, Jslot.Load(jslotPath), ctx.Find<IRaceGetter>(tintRow.Race), tintRow.Female);
                         var export = ExportPath(ctx, tintRow, eff);
                         var tinted = Path.Combine(Context.Dir(Path.Combine(ctx.WorkDir, "tint_tmp")), $"peau_{tintRow.ExportName}_{peau:X6}.dds");
-                        var newest = new[] { jslotPath, export == null ? null : Path.ChangeExtension(export, ".dds") }
-                            .Where(p => p != null && File.Exists(p)).Max(p => File.GetLastWriteTimeUtc(p!));
-                        if (!File.Exists(tinted) || File.GetLastWriteTimeUtc(tinted) < newest)
+                        // refaite dès que le preset ou l'export change (empreinte, pas seulement « plus récent »)
+                        var tintStamp = Tint.Stamp(ctx, jslotPath, export, Path.Combine(ctx.WorkDir, "heads_offline", tintRow.ExportName + ".dds"));
+                        if (!SourceStamp.Fresh(tinted, tintStamp))
+                        {
                             Tint.WithSkinTone(ctx, jslotPath, export, tinted, peau);
+                            SourceStamp.Save(tinted, tintStamp);
+                        }
                         SendFile(c, Texture(ctx, tinted, cache));
                         return;
                     }
@@ -506,13 +518,20 @@ public static partial class Builder
                     // preset jamais construit ni régénéré : la teinte n'existe pas encore, et celle de l'export est souvent
                     // absente ou neutre (UBE) : la tête de l'aperçu était noire ou d'une autre couleur que le corps tant que
                     // le follower n'avait pas été construit (signalement d'un joueur, 14/11). On la fait ici, comme le build.
-                    if (!File.Exists(built))
-                        try
+                    // Refaite aussi quand le preset ou son export a changé depuis (avant : seulement si absente, l'aperçu gardait
+                    // la teinte d'un ancien preset du même nom, 05/12)
+                    try
+                    {
+                        var jslotPath = ctx.PresetPath(tintRow.Preset);
+                        var eff = HeadParts.Effective(ctx, Jslot.Load(jslotPath), ctx.Find<IRaceGetter>(tintRow.Race), tintRow.Female);
+                        var export = ExportPath(ctx, tintRow, eff);
+                        var tintStamp = Tint.Stamp(ctx, jslotPath, export, built);
+                        if (!SourceStamp.Fresh(built, tintStamp))
                         {
-                            var jslotPath = ctx.PresetPath(tintRow.Preset);
-                            var eff = HeadParts.Effective(ctx, Jslot.Load(jslotPath), ctx.Find<IRaceGetter>(tintRow.Race), tintRow.Female);
-                            File.WriteAllText(built + ".teinte", Tint.MakeFrom(ctx, jslotPath, ExportPath(ctx, tintRow, eff), built));
+                            File.WriteAllText(built + ".teinte", Tint.MakeFrom(ctx, jslotPath, export, built));
+                            SourceStamp.Save(built, tintStamp);
                         }
+                    }
                         catch (Exception e) when (e is not OutOfMemoryException) { Console.WriteLine(L.T("teinte de l'aperçu non faite pour {0} : {1}", tintRow.Id, e.Message)); }
                     var tintPath = File.Exists(built) ? built : c.Request.QueryString["path"] ?? "";
                     SendFile(c, Texture(ctx, tintPath, cache));
@@ -718,6 +737,37 @@ public static partial class Builder
 
     /// <summary>Construit un pack (sortie console capturée pour la page) ; FaceGen = export RaceMenu modifié en binaire
     /// (seule méthode acceptée par le jeu, tests 11 à 13).</summary>
+    /// <summary>
+    /// Vide les fichiers refaits à la demande (signalement d'un joueur, 05/12 : pas de moyen de repartir de zéro quand un
+    /// aperçu ou un pack garde la teinte d'un ancien follower) : work\heads_offline (têtes et teintes générées, refaites
+    /// au build et par « Générer »), work\viewer (géométries et textures converties pour l'aperçu), work\tint_tmp
+    /// (teintes d'essai de couleur de peau). Jamais touchés : FormID des packs (work\formids), choix des followers,
+    /// réglages, exports RaceMenu, packs construits. Un fichier en cours d'utilisation est laissé et compté.
+    /// </summary>
+    static JsonObject ClearCache(Context ctx)
+    {
+        int files = 0, locked = 0;
+        long bytes = 0;
+        foreach (var dir in new[] { "heads_offline", "viewer", "tint_tmp" }.Select(d => Path.Combine(ctx.WorkDir, d)).Where(Directory.Exists))
+        {
+            foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).ToList())
+            {
+                try { var len = new FileInfo(f).Length; File.Delete(f); files++; bytes += len; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { locked++; }
+            }
+            foreach (var d in Directory.EnumerateDirectories(dir, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length).ToList())
+                try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        Console.WriteLine(L.T("Cache vidé : {0} fichiers ({1} Mo), {2} en cours d'utilisation laissés", files, bytes / 1048576, locked));
+        return new JsonObject
+        {
+            ["fichiers"] = files, ["mo"] = bytes / 1048576, ["laisses"] = locked,
+            ["texte"] = L.T("Cache vidé : {0} fichiers ({1} Mo).", files, bytes / 1048576)
+                + (locked > 0 ? " " + L.T("{0} fichiers en cours d'utilisation n'ont pas pu être supprimés.", locked) : "")
+                + "\n\n" + L.T("Les têtes, teintes et aperçus seront refaits à la prochaine ouverture d'un follower ou au prochain build. Rien d'autre n'est supprimé : choix des followers, réglages, exports RaceMenu et packs construits restent en place."),
+        };
+    }
+
     static JsonObject RunBuild(Context ctx, HashSet<string> ids, string zipName, string pluginName, string title, bool summonPower = true, bool? placedRefs = null)
     {
         var log = new StringWriter();

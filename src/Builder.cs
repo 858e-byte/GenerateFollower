@@ -232,10 +232,12 @@ public static partial class Builder
                 return;
 
             case "diagnostic" when post:
-                // Rapport de diagnostic (bêta) : ZIP dans le dossier de sortie, à joindre à un retour
+                // Rapport de diagnostic (bêta) : ZIP dans le dossier de sortie, à joindre à un retour ;
+                // « manquants » = journaux absents ou illisibles, signalés au joueur pour qu'il les joigne lui-même
                 {
-                    var (zip, text) = SupportReport.Create(ctx);
-                    Send(c, 200, new JsonObject { ["zip"] = zip, ["texte"] = text });
+                    var (zip, text, missing) = SupportReport.Create(ctx);
+                    Send(c, 200, new JsonObject { ["zip"] = zip, ["texte"] = text,
+                        ["manquants"] = new JsonArray(missing.Select(m => (JsonNode?)m).ToArray()) });
                 }
                 return;
 

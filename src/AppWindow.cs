@@ -474,12 +474,7 @@ public static class AppWindow
     }
 
     /// <summary>Journal de l'application : à côté des réglages (work\ en mode portable, sinon %LOCALAPPDATA%).</summary>
-    static string LogPath(string root)
-    {
-        var settingsDir = Path.GetDirectoryName(Settings.FilePath(root))!;
-        var dir = settingsDir.Equals(root, StringComparison.OrdinalIgnoreCase) ? Path.Combine(root, "work") : settingsDir;
-        return Path.Combine(Context.Dir(dir), "app.log");
-    }
+    static string LogPath(string root) => SupportReport.AppLogPath(root);
 
     static Drawing.Icon? AppIcon()
     {

@@ -1330,5 +1330,8 @@
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "ゲーム内で頭部が拒否される可能性が高い（顔が白い、またはデフォルトの頭）：NPC に同名パーツのない FaceGen シェイプ：{0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "ゲーム内で頭部が拒否される可能性が高い（顔が白い、またはデフォルトの頭）：FaceGen にない NPC のパーツ：{0}",
  "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "FaceGen チェック：{0} 個の頭部を確認、{1} 個に問題",
- "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "ビルドするには：プリセットを開き「承認」をクリックしてから「承認済みでパックをビルド」をクリックします。「再スキャン」では何も承認されません。"
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "ビルドするには：プリセットを開き「承認」をクリックしてから「承認済みでパックをビルド」をクリックします。「再スキャン」では何も承認されません。",
+ "Ce journal n'a pas pu être mis dans le rapport : joins-le toi-même, à côté du ZIP.": "このログはレポートに追加できませんでした。ZIP と一緒にご自身で添付してください。",
+ "Exporter…": "エクスポート…",
+ "Exporté": "エクスポート済み"
 }

@@ -1330,5 +1330,8 @@
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "游戏中头部可能被拒绝（脸色苍白或默认头部）：FaceGen 中的形状在 NPC 上没有同名部件：{0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "游戏中头部可能被拒绝（脸色苍白或默认头部）：FaceGen 中缺少 NPC 的部件：{0}",
  "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "FaceGen 检查：已检查 {0} 个头部，{1} 个有问题",
- "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "构建方法：打开一个预设，点击“通过”，然后点击“构建已通过随从的合集”。“重新扫描”不会通过任何预设。"
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "构建方法：打开一个预设，点击“通过”，然后点击“构建已通过随从的合集”。“重新扫描”不会通过任何预设。",
+ "Ce journal n'a pas pu être mis dans le rapport : joins-le toi-même, à côté du ZIP.": "此日志无法加入报告：请自行将它与 ZIP 一起附上。",
+ "Exporter…": "导出…",
+ "Exporté": "已导出"
 }

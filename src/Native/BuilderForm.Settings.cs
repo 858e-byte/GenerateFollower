@@ -237,11 +237,33 @@ public sealed partial class BuilderForm
             b.Enabled = false; b.Text = L.T("Création…");
             try
             {
+                // comme en 1.4.2 : rapport dans le dossier de sortie, affiché ; « Exporter… » en copie le ZIP où le joueur veut
                 var r = await f.Api("api/diagnostic", new JsonObject());
-                new MessageDialog(L.T("Rapport de diagnostic"), L.T("Joins ce fichier à ton retour : {0}", Str(r, "zip")) + "\n\n" + Str(r, "texte")).ShowDialog(this);
+                var zip = Str(r, "zip");
+                var missing = (r["manquants"] as JsonArray)?.Select(m => m?.GetValue<string>()).OfType<string>().ToList() ?? new();
+                var note = missing.Count == 0 ? "" : "\n\n" + L.T("Ce journal n'a pas pu être mis dans le rapport : joins-le toi-même, à côté du ZIP.") + "\n" + string.Join("\n", missing);
+                using var result = new MessageDialog(L.T("Rapport de diagnostic"), L.T("Joins ce fichier à ton retour : {0}", zip) + note + "\n\n" + Str(r, "texte"));
+                if (File.Exists(zip)) result.AddAction(L.T("Exporter…"), exp => ExportReport(result, exp, zip));
+                result.ShowDialog(this);
             }
             catch (Exception e) when (e is not OutOfMemoryException) { new MessageDialog(L.T("Erreur"), e.Message).ShowDialog(this); }
             b.Enabled = true; b.Text = label;
+        }
+
+        /// <summary>Copie du rapport là où le joueur le veut (Téléchargements proposé, comme les fiches exportées).</summary>
+        static void ExportReport(IWin32Window owner, FlatButton exp, string zip)
+        {
+            var dl = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            using var dlg = new SaveFileDialog { FileName = Path.GetFileName(zip), Filter = "ZIP (*.zip)|*.zip",
+                InitialDirectory = Directory.Exists(dl) ? dl : "", Title = L.T("Exporter…") };
+            if (dlg.ShowDialog(owner) != DialogResult.OK) return;
+            try
+            {
+                if (!string.Equals(Path.GetFullPath(dlg.FileName), Path.GetFullPath(zip), StringComparison.OrdinalIgnoreCase))
+                    File.Copy(zip, dlg.FileName, true);
+                exp.Text = L.T("Exporté");
+            }
+            catch (Exception e) when (e is not OutOfMemoryException) { new MessageDialog(L.T("Erreur"), e.Message).ShowDialog(owner); }
         }
     }
 }

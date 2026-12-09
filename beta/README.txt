@@ -128,7 +128,8 @@ mesh), white face on some COTR followers, bald follower on COTR races, "MorphNam
 Papyrus.0.log, face tint and preview of an old preset with the same name reused, tattoo glow in the preview, Windows
 display scaling above 150%.
 New in 1.4.2: as long as no follower is approved, a line under the list explains how to build ("Approve", then "Build
-a pack of approved followers"); the "Diagnostic report" works again (it failed on app.log).
+a pack of approved followers"); the "Diagnostic report" works again (it failed on app.log), and its "Export…"
+button copies the ZIP wherever you want.
 Fixed in 1.2.1: frozen face with a "SMP Head" head; readable names with a translated game or translated mods (Chinese, Russian, Japanese…), "Plugin text
 encoding" setting as a fallback; clearer fallback window when the WebView2 component is missing (address to copy,
 install link); clear message instead of empty folders when a preset has no usable head.

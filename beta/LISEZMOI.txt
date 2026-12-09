@@ -129,7 +129,8 @@ barbe ou d'une coiffure qui ne vont pas avec son mesh), visage blanc de certains
 races COTR, erreurs « MorphNames / MorphValues » dans Papyrus.0.log, teinte et aperçu d'un ancien preset du même nom
 réutilisés, lueur des tatouages dans l'aperçu, affichage de Windows au-delà de 150 %.
 Nouveau en 1.4.2 : tant qu'aucun follower n'est validé, une ligne sous la liste rappelle comment construire (« Valider »,
-puis « Construire un pack des validés ») ; le « Rapport de diagnostic » se crée de nouveau (il échouait sur app.log).
+puis « Construire un pack des validés ») ; le « Rapport de diagnostic » se crée de nouveau (il échouait sur app.log)
+et son bouton « Exporter… » en copie le ZIP où tu veux.
 Corrections en 1.2.1 : visage figé avec une tête « SMP Head » ; noms lisibles avec un jeu ou des mods traduits (chinois, russe, japonais…), réglage « Encodage
 des textes des plugins » en secours ; fenêtre de secours plus claire quand le composant WebView2 manque (adresse à
 copier, lien d'installation) ; message clair au lieu de dossiers vides quand un preset n'a pas de tête utilisable.

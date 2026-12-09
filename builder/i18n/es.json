@@ -1330,5 +1330,8 @@
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "cabeza probablemente rechazada en el juego (cara pálida o cabeza por defecto): forma(s) del FaceGen sin pieza con ese nombre en el PNJ: {0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "cabeza probablemente rechazada en el juego (cara pálida o cabeza por defecto): pieza(s) del PNJ ausentes del FaceGen: {0}",
  "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "CONTROL FaceGen: {0} cabezas comprobadas, {1} con problemas",
- "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "Para construir: abre un preset, pulsa «Aprobar» y luego «Construir un pack de los aprobados». «Volver a escanear» no aprueba nada."
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "Para construir: abre un preset, pulsa «Aprobar» y luego «Construir un pack de los aprobados». «Volver a escanear» no aprueba nada.",
+ "Ce journal n'a pas pu être mis dans le rapport : joins-le toi-même, à côté du ZIP.": "No se pudo añadir este registro al informe: adjúntalo tú mismo junto con el ZIP.",
+ "Exporter…": "Exportar…",
+ "Exporté": "Exportado"
 }

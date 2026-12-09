@@ -1330,5 +1330,8 @@
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "head likely rejected in game (pale face or default head): FaceGen shape(s) with no part of that name on the NPC: {0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "head likely rejected in game (pale face or default head): NPC part(s) missing from the FaceGen: {0}",
  "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "CHECK FaceGen: {0} heads checked, {1} with problems",
- "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "To build: open a preset, click \"Approve\", then \"Build a pack of approved followers\". \"Rescan\" doesn't approve anything."
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "To build: open a preset, click \"Approve\", then \"Build a pack of approved followers\". \"Rescan\" doesn't approve anything.",
+ "Ce journal n'a pas pu être mis dans le rapport : joins-le toi-même, à côté du ZIP.": "This log couldn't be added to the report: please attach it yourself, along with the ZIP.",
+ "Exporter…": "Export…",
+ "Exporté": "Exported"
 }

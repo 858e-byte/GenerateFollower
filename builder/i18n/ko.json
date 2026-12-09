@@ -1330,5 +1330,8 @@
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "게임에서 머리가 거부될 가능성 높음 (창백한 얼굴 또는 기본 머리): NPC에 같은 이름의 파츠가 없는 FaceGen 셰이프: {0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "게임에서 머리가 거부될 가능성 높음 (창백한 얼굴 또는 기본 머리): FaceGen에 없는 NPC 파츠: {0}",
  "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "FaceGen 검사: 머리 {0}개 확인, {1}개 문제",
- "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "빌드하려면: 프리셋을 열고 \"승인\"을 클릭한 다음 \"승인된 동료로 팩 빌드\"를 클릭하세요. \"다시 스캔\"은 아무것도 승인하지 않습니다."
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "빌드하려면: 프리셋을 열고 \"승인\"을 클릭한 다음 \"승인된 동료로 팩 빌드\"를 클릭하세요. \"다시 스캔\"은 아무것도 승인하지 않습니다.",
+ "Ce journal n'a pas pu être mis dans le rapport : joins-le toi-même, à côté du ZIP.": "이 로그를 보고서에 넣지 못했습니다. ZIP과 함께 직접 첨부해 주세요.",
+ "Exporter…": "내보내기…",
+ "Exporté": "내보냄"
 }

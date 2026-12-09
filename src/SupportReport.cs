@@ -26,11 +26,49 @@ public static class SupportReport
         try { File.AppendAllText(ErrorLog(ctx), $"{DateTime.Now:s}  {what}{Environment.NewLine}"); } catch { }
     }
 
-    /// <summary>Écrit le ZIP et renvoie (chemin du ZIP, texte de diagnostic.txt).</summary>
-    public static (string Zip, string Text) Create(Context ctx)
+    /// <summary>Nom proposé pour le ZIP du rapport (GF_Diagnostic_&lt;date&gt;.zip).</summary>
+    public static string DefaultName() => $"GF_Diagnostic_{DateTime.Now:yyyyMMdd_HHmm}.zip";
+
+    /// <summary>
+    /// Journal de l'application (app.log), à côté des réglages : work\ en mode portable, sinon %LOCALAPPDATA%\GenerateFollower
+    /// (exe dans un dossier non modifiable). Le rapport le cherchait seulement dans work\ et le sautait sans rien dire.
+    /// </summary>
+    public static string AppLogPath(string root)
     {
-        var text = Anonymize(Build(ctx));
-        var zip = Path.Combine(ctx.DistDir, $"GF_Diagnostic_{DateTime.Now:yyyyMMdd_HHmm}.zip");
+        var settingsDir = Path.GetDirectoryName(Settings.FilePath(root))!;
+        var dir = settingsDir.Equals(root, StringComparison.OrdinalIgnoreCase) ? Path.Combine(root, "work") : settingsDir;
+        return Path.Combine(Context.Dir(dir), "app.log");
+    }
+
+    /// <summary>
+    /// Écrit le ZIP dans le dossier de sortie et renvoie (chemin du ZIP, texte de diagnostic.txt, journaux absents ou
+    /// illisibles : chemins à joindre à la main, vide si tout y est). « Exporter… » de la fenêtre en copie le ZIP ailleurs.
+    /// </summary>
+    public static (string Zip, string Text, List<string> Missing) Create(Context ctx)
+    {
+        var logs = new[] { (Path.Combine(ctx.WorkDir, "rapport_build.txt"), "last_build_report.txt", false),
+                           (Path.Combine(ctx.WorkDir, "heads_offline_erreurs.txt"), "head_errors.txt", false),
+                           (Path.Combine(ctx.WorkDir, "builder_errors.log"), "builder_errors.log", false),
+                           (AppLogPath(ctx.Root), "app.log", true) };
+        var contents = new List<(string Name, string Content)>();
+        var missing = new List<string>();
+        var status = new StringBuilder();
+        foreach (var (path, name, needed) in logs)
+        {
+            // journaux du build et des têtes : absents tant que rien n'a été construit, c'est normal ; app.log doit exister
+            if (!File.Exists(path))
+            {
+                status.AppendLine($"{name,-28} not found ({path})");
+                if (needed) missing.Add(path);
+                continue;
+            }
+            var (ok, content) = ReadShared(path);
+            contents.Add((name, Anonymize(Tail(content, 200_000))));
+            status.AppendLine($"{name,-28} {(ok ? "included" : "UNREADABLE")} ({path})");
+            if (!ok) missing.Add(path);
+        }
+        var text = Anonymize(Build(ctx) + Environment.NewLine + "== Logs" + Environment.NewLine + status);
+        var zip = Path.Combine(ctx.DistDir, DefaultName());
         if (File.Exists(zip)) File.Delete(zip);
         using (var z = ZipFile.Open(zip, ZipArchiveMode.Create))
         {
@@ -40,30 +78,27 @@ public static class SupportReport
                 w.Write(content);
             }
             Add("diagnostic.txt", text);
-            foreach (var (file, name) in new[] { ("rapport_build.txt", "last_build_report.txt"), ("heads_offline_erreurs.txt", "head_errors.txt"),
-                         ("builder_errors.log", "builder_errors.log"), ("app.log", "app.log") })
-            {
-                var p = Path.Combine(ctx.WorkDir, file);
-                if (File.Exists(p)) Add(name, Anonymize(Tail(ReadShared(p), 200_000)));
-            }
+            foreach (var (name, content) in contents) Add(name, content);
         }
-        return (zip, text);
+        return (zip, text, missing);
     }
 
     /// <summary>
     /// Lecture d'un journal que l'application tient ouvert en écriture (app.log : LogWriter, FileShare.ReadWrite).
     /// File.ReadAllText n'accepte pas d'écrivain en même temps : « The process cannot access the file … app.log because
     /// it is being used by another process » au rapport de diagnostic (signalement d'un joueur, 09/12, 1.4.1).
+    /// Renvoie (lu, contenu) : un journal illisible est signalé au joueur au lieu d'arrêter le rapport.
     /// </summary>
-    static string ReadShared(string path)
+    static (bool Ok, string Content) ReadShared(string path)
     {
         try
         {
             using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var r = new StreamReader(fs, Encoding.UTF8);
-            return r.ReadToEnd();
+            return (true, r.ReadToEnd());
         }
-        catch (IOException e) { return $"({Path.GetFileName(path)} unreadable: {e.Message})"; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { return (false, $"({Path.GetFileName(path)} unreadable: {e.Message})"); }
     }
 
     static string Build(Context ctx)

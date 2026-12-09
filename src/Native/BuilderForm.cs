@@ -740,6 +740,15 @@ sealed class MessageDialog : DarkDialog
         AddButton("OK", DialogResult.OK, true);
         Shown += (_, _) => { Theme.DarkScroll(box); box.SelectionLength = 0; };
     }
+
+    /// <summary>Bouton en plus, à gauche de OK, qui ne ferme pas la fenêtre (ex. « Exporter… » du rapport de diagnostic).</summary>
+    public FlatButton AddAction(string text, Action<FlatButton> act)
+    {
+        var b = new FlatButton(text) { Width = Theme.S(140), Margin = Theme.S(8, 0, 0, 0) };
+        b.Click += (_, _) => act(b);
+        Buttons.Controls.Add(b);
+        return b;
+    }
 }
 
 sealed class AskPack : DarkDialog

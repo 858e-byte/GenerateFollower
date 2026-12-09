@@ -11,6 +11,10 @@ FRANÇAIS
 - Réglages, « Rapport de diagnostic » : échouait avec « The process cannot access the file …\work\app.log because it is
   being used by another process » (le Builder tient son journal ouvert pendant qu'il tourne). Le journal est maintenant lu
   sans gêner l'écriture et le rapport se crée. Merci au joueur qui l'a signalé.
+- Rapport de diagnostic : bouton « Exporter… » dans la fenêtre du rapport, pour en copier le ZIP où on veut
+  (Téléchargements proposé). Le journal de l'application est aussi trouvé quand il est rangé dans
+  %LOCALAPPDATA%\GenerateFollower (application dans un dossier protégé) ; s'il manque, la fenêtre le dit et donne son
+  chemin pour le joindre à la main. diagnostic.txt liste les journaux inclus.
 
 ENGLISH
 - As long as no follower is approved, a line under the list explains how to build: open a preset, "Approve", then
@@ -19,6 +23,10 @@ ENGLISH
 - Settings, "Diagnostic report": failed with "The process cannot access the file ...\work\app.log because it is being
   used by another process" (the Builder keeps its log open while it runs). The log is now read without blocking the
   writer and the report is created. Thanks to the player who reported it.
+- Diagnostic report: "Export…" button in the report window, to copy its ZIP wherever you want (Downloads suggested).
+  The application log is also found when it is stored in %LOCALAPPDATA%\GenerateFollower (application in a protected
+  folder); if it is missing, the window says so and gives its path so you can attach it yourself. diagnostic.txt lists
+  the logs it includes.
 
 
 1.4.1 (9 décembre 2026 / December 9, 2026) - COTR, corrections / COTR, fixes

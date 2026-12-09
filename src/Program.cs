@@ -162,9 +162,10 @@ try
             // Rapport de diagnostic (bêta) : dist\GF_Diagnostic_<date>.zip
             using (var ctx = Context.Open())
             {
-                var (zip, text) = SupportReport.Create(ctx);
+                var (zip, text, missing) = SupportReport.Create(ctx);
                 Console.WriteLine(text);
                 Console.WriteLine("-> " + zip);
+                foreach (var m in missing) Console.WriteLine("NOT INCLUDED, attach it yourself: " + m);
             }
             break;
         case "app":

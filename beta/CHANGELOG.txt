@@ -1,6 +1,26 @@
 GenerateFollower - journal des modifications / changelog
 =======================================================
 
+1.4.2 (9 décembre 2026 / December 9, 2026) - Aide pour valider, rapport de diagnostic / Approve hint, diagnostic report
+---------------------------------------------------------------------------------------------------
+
+FRANÇAIS
+- Tant qu'aucun follower n'est validé, une ligne sous la liste explique comment construire : ouvrir un preset,
+  « Valider », puis « Construire un pack des validés » (« Rescanner » ne valide rien). Merci au joueur dont la question
+  l'a montré.
+- Réglages, « Rapport de diagnostic » : échouait avec « The process cannot access the file …\work\app.log because it is
+  being used by another process » (le Builder tient son journal ouvert pendant qu'il tourne). Le journal est maintenant lu
+  sans gêner l'écriture et le rapport se crée. Merci au joueur qui l'a signalé.
+
+ENGLISH
+- As long as no follower is approved, a line under the list explains how to build: open a preset, "Approve", then
+  "Build a pack of approved followers" ("Rescan" doesn't approve anything). Thanks to the player whose question showed
+  it was needed.
+- Settings, "Diagnostic report": failed with "The process cannot access the file ...\work\app.log because it is being
+  used by another process" (the Builder keeps its log open while it runs). The log is now read without blocking the
+  writer and the report is created. Thanks to the player who reported it.
+
+
 1.4.1 (9 décembre 2026 / December 9, 2026) - COTR, corrections / COTR, fixes
 ---------------------------------------------------------------------------------------------------
 

@@ -1,4 +1,4 @@
-GenerateFollower 1.4.1
+GenerateFollower 1.4.2
 ======================
 
 Transforme tes presets RaceMenu (.jslot) en followers recrutables (un plugin ESL par pack), avec le visage exact
@@ -128,6 +128,8 @@ défaut, par exemple une pièce d'un mod qui n'est plus installé). Corrections 
 barbe ou d'une coiffure qui ne vont pas avec son mesh), visage blanc de certains followers COTR, follower chauve sur les
 races COTR, erreurs « MorphNames / MorphValues » dans Papyrus.0.log, teinte et aperçu d'un ancien preset du même nom
 réutilisés, lueur des tatouages dans l'aperçu, affichage de Windows au-delà de 150 %.
+Nouveau en 1.4.2 : tant qu'aucun follower n'est validé, une ligne sous la liste rappelle comment construire (« Valider »,
+puis « Construire un pack des validés ») ; le « Rapport de diagnostic » se crée de nouveau (il échouait sur app.log).
 Corrections en 1.2.1 : visage figé avec une tête « SMP Head » ; noms lisibles avec un jeu ou des mods traduits (chinois, russe, japonais…), réglage « Encodage
 des textes des plugins » en secours ; fenêtre de secours plus claire quand le composant WebView2 manque (adresse à
 copier, lien d'installation) ; message clair au lieu de dossiers vides quand un preset n'a pas de tête utilisable.

@@ -44,10 +44,26 @@ public static class SupportReport
                          ("builder_errors.log", "builder_errors.log"), ("app.log", "app.log") })
             {
                 var p = Path.Combine(ctx.WorkDir, file);
-                if (File.Exists(p)) Add(name, Anonymize(Tail(File.ReadAllText(p), 200_000)));
+                if (File.Exists(p)) Add(name, Anonymize(Tail(ReadShared(p), 200_000)));
             }
         }
         return (zip, text);
+    }
+
+    /// <summary>
+    /// Lecture d'un journal que l'application tient ouvert en écriture (app.log : LogWriter, FileShare.ReadWrite).
+    /// File.ReadAllText n'accepte pas d'écrivain en même temps : « The process cannot access the file … app.log because
+    /// it is being used by another process » au rapport de diagnostic (signalement d'un joueur, 09/12, 1.4.1).
+    /// </summary>
+    static string ReadShared(string path)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var r = new StreamReader(fs, Encoding.UTF8);
+            return r.ReadToEnd();
+        }
+        catch (IOException e) { return $"({Path.GetFileName(path)} unreadable: {e.Message})"; }
     }
 
     static string Build(Context ctx)

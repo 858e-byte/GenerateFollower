@@ -23,6 +23,9 @@ public sealed partial class BuilderForm : Form
     readonly Picker fStatus = new(), fVerdict = new(), fCat = new();
     readonly ListBox list = new();
     readonly Label counts = new(), status = new();
+    // aide aux nouveaux venus, tant qu'aucun follower n'est validé : un joueur attendait que « Rescanner » fasse passer
+    // ses presets de « à voir » à prêts (commentaire Nexus, 09/12)
+    readonly Label approveHint = new();
     readonly HoldScrollPanel right = new();
     // vue 3D de la tête (étape 2 du plan) et sa barre d'outils
     readonly HeadView view = new() { Dock = DockStyle.Fill };
@@ -82,7 +85,10 @@ public sealed partial class BuilderForm : Form
         fStatus.Index = 0; fVerdict.Index = 0;
         row.Controls.Add(fStatus); row.Controls.Add(fVerdict);
         counts.ForeColor = Theme.Muted; counts.AutoSize = false; counts.Height = Theme.S(20); counts.Font = Theme.Small;
-        filters.Controls.Add(search); filters.Controls.Add(row); filters.Controls.Add(fCat); filters.Controls.Add(counts);
+        approveHint.ForeColor = Theme.Text; approveHint.AutoSize = false; approveHint.Font = Theme.Small; approveHint.Visible = false;
+        approveHint.Text = L.T("Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.");
+        approveHint.Height = Theme.S(54);   // trois lignes : les langues autres que le français sont plus longues
+        filters.Controls.Add(search); filters.Controls.Add(row); filters.Controls.Add(fCat); filters.Controls.Add(counts); filters.Controls.Add(approveHint);
         list.Dock = DockStyle.Fill; list.BorderStyle = BorderStyle.None; list.BackColor = Theme.Panel; list.ForeColor = Theme.Text;
         list.DrawMode = DrawMode.OwnerDrawFixed; list.ItemHeight = Theme.S(46); list.IntegralHeight = false;
         list.DrawItem += DrawPreset;
@@ -410,6 +416,7 @@ public sealed partial class BuilderForm : Form
         list.EndUpdate();
         int Count(string s) => presets.Count(p => p != null && StatusOf(p) == s);
         counts.Text = L.T("{0} validés · {1} rejetés · {2} à voir", Count("valide"), Count("rejete"), Count("avoir")) + "   ·   " + L.T("{0} affichés", shown.Count);
+        approveHint.Visible = presets.Count > 0 && Count("valide") == 0;
     }
 
     void DrawPreset(object? sender, DrawItemEventArgs e)

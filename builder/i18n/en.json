@@ -1329,5 +1329,6 @@
  "EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)": "EXPORT  {0}  shape {1} keeps its name (part not copied: {2} is not in the plugin)",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "head likely rejected in game (pale face or default head): FaceGen shape(s) with no part of that name on the NPC: {0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "head likely rejected in game (pale face or default head): NPC part(s) missing from the FaceGen: {0}",
- "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "CHECK FaceGen: {0} heads checked, {1} with problems"
+ "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "CHECK FaceGen: {0} heads checked, {1} with problems",
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "To build: open a preset, click \"Approve\", then \"Build a pack of approved followers\". \"Rescan\" doesn't approve anything."
 }

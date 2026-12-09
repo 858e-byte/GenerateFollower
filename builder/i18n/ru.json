@@ -1329,5 +1329,6 @@
  "EXPORT  {0}  forme {1} gardée sous son nom (pièce non copiée : {2} n'existe pas dans le plugin)": "EXPORT  {0}  форма {1} сохраняет своё имя (часть не скопирована: {2} нет в плагине)",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : forme(s) du FaceGen sans pièce de ce nom sur le PNJ : {0}": "голова, вероятно, будет отклонена в игре (бледное лицо или голова по умолчанию): форма(ы) FaceGen без части с таким именем у NPC: {0}",
  "tête rejetée en jeu probable (visage pâle ou tête par défaut) : pièce(s) du PNJ absentes du FaceGen : {0}": "голова, вероятно, будет отклонена в игре (бледное лицо или голова по умолчанию): части NPC, отсутствующие в FaceGen: {0}",
- "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "ПРОВЕРКА FaceGen: проверено голов: {0}, с ошибками: {1}"
+ "CONTRÔLE FaceGen : {0} têtes vérifiées, {1} en défaut": "ПРОВЕРКА FaceGen: проверено голов: {0}, с ошибками: {1}",
+ "Pour construire : ouvre un preset, clique sur « Valider », puis sur « Construire un pack des validés ». « Rescanner » ne valide rien.": "Чтобы собрать: откройте пресет, нажмите «Одобрить», затем «Собрать пак одобренных». «Пересканировать» ничего не одобряет."
 }

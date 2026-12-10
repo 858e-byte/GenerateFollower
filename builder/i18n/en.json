@@ -76,6 +76,7 @@
  "Passera en jeu, avec des défauts à corriger : voir ci-dessous.": "Will work in game, with flaws to fix: see below.",
  "Prêt pour le jeu.": "Ready for the game.",
  "{0} (absent de l'export) -> ses pièces : {1}": "{0} (missing from the export) -> its parts: {1}",
+ "{0} : son fichier 3D n'existe pas dans le jeu, pièce gardée sans modèle (sinon le jeu refuse la tête)": "{0}: its 3D file doesn't exist in the game, part kept without a model (otherwise the game rejects the head)",
  "{0} absent de l'export RaceMenu": "{0} missing from the RaceMenu export",
  "{0} -> {1} (headpart de l'export)": "{0} -> {1} (headpart from the export)",
  "choisie à la main": "picked by hand",

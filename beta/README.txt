@@ -1,4 +1,4 @@
-GenerateFollower 1.4.2
+GenerateFollower 1.4.3
 ======================
 
 Turns your RaceMenu presets (.jslot) into recruitable followers (one ESL plugin per pack), with the exact face that
@@ -130,6 +130,8 @@ display scaling above 150%.
 New in 1.4.2: as long as no follower is approved, a line under the list explains how to build ("Approve", then "Build
 a pack of approved followers"); the "Diagnostic report" works again (it failed on app.log), and its "Export…"
 button copies the ZIP wherever you want.
+New in 1.4.3: fixed the default face in game when the preset keeps a head part whose 3D file doesn't exist (bald Erin
+presets: Erin Race's default hair). Rebuild the followers concerned.
 Fixed in 1.2.1: frozen face with a "SMP Head" head; readable names with a translated game or translated mods (Chinese, Russian, Japanese…), "Plugin text
 encoding" setting as a fallback; clearer fallback window when the WebView2 component is missing (address to copy,
 install link); clear message instead of empty folders when a preset has no usable head.

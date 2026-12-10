@@ -76,6 +76,7 @@
  "Passera en jeu, avec des défauts à corriger : voir ci-dessous.": "Funcionará en el juego, con defectos que corregir: ver abajo.",
  "Prêt pour le jeu.": "Listo para el juego.",
  "{0} (absent de l'export) -> ses pièces : {1}": "{0} (ausente de la exportación) -> sus partes: {1}",
+ "{0} : son fichier 3D n'existe pas dans le jeu, pièce gardée sans modèle (sinon le jeu refuse la tête)": "{0}: su archivo 3D no existe en el juego, pieza conservada sin modelo (si no, el juego rechaza la cabeza)",
  "{0} absent de l'export RaceMenu": "{0} ausente de la exportación de RaceMenu",
  "{0} -> {1} (headpart de l'export)": "{0} -> {1} (headpart de la exportación)",
  "choisie à la main": "elegido a mano",

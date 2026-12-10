@@ -680,6 +680,14 @@ public static class FollowerBuilder
         return "GF_" + clean + ".esp";
     }
 
+    /// <summary>
+    /// Headpart dont le modèle n'existe ni en fichier libre ni dans un BSA : RaceMenu ne peut pas l'exporter et le jeu ne
+    /// peut pas l'afficher, mais sa présence sur le PNJ fait rejeter le FaceGen (« goth », 09/12 : coiffure par défaut
+    /// HairErinFemale00N d'Erin Race, hair00.nif jamais livré par le mod ; visage Erin générique en jeu).
+    /// </summary>
+    static bool ModelMissing(Context ctx, IHeadPartGetter hp) =>
+        hp.Model?.File is { } f && !string.IsNullOrEmpty(f.ToString()) && ctx.FindMesh(f.DataRelativePath.Path) == null;
+
     /// <param name="erinPart">race Erin : pièce de notre plugin qui remplace la pièce par défaut quand l'export porte une
     /// pièce créée par le plugin Erin (pièce par défaut, nom de la forme de l'export) ; null : la pièce est seulement retirée</param>
     internal static List<IHeadPartGetter> MatchExport(Context ctx, List<IHeadPartGetter> effective, HashSet<string> shapes, PresetRow row, StringBuilder report,
@@ -723,6 +731,12 @@ public static class FollowerBuilder
                 continue;
             }
             var alt = spare.FirstOrDefault(x => x.Type == hp.Type);
+            if (alt == null && ModelMissing(ctx, hp))
+            {
+                result.Add(hp);   // vidée de son modèle par BuildNpc
+                report.AppendLine($"EXPORT  {row.Id}  " + L.T("{0} : son fichier 3D n'existe pas dans le jeu, pièce gardée sans modèle (sinon le jeu refuse la tête)", hp.EditorID));
+                continue;
+            }
             if (alt == null) { result.Add(hp); report.AppendLine(L.T("ATTENTION {0}  {1}", row.Id, L.T("{0} absent de l'export RaceMenu", hp.EditorID))); continue; }
             spare.Remove(alt);
             result.Add(alt);
@@ -786,7 +800,24 @@ public static class FollowerBuilder
         var allowed = standalone != null ? Standalone.Allowed(ctx, race, face) : null;
         var validRaces = face?.ValidRaces ?? new FormLinkNullable<IFormListGetter>();
         foreach (var hp in effective)
-            npc.HeadParts.Add((standalone != null ? standalone.Localize(hp, allowed!, validRaces, race) : hp).ToLink());
+        {
+            var mine = standalone != null ? standalone.Localize(hp, allowed!, validRaces, race) : hp;
+            // modèle introuvable et forme absente de l'export : copie sans modèle. Jamais retirée de la fiche : le jeu
+            // remettrait la pièce par défaut de la race (ici la même) et rejetterait encore la tête
+            if (exportShapes != null && !exportShapes.Contains(hp.EditorID ?? "") && ModelMissing(ctx, hp) && hp.FormKey.ModKey != mod.ModKey)
+            {
+                var name = $"{mine.EditorID}_SansModele";
+                if (mod.HeadParts.FirstOrDefault(h => h.EditorID == name) is not { } empty)
+                {
+                    empty = mod.HeadParts.DuplicateInAsNewRecord(mine, name);
+                    empty.Flags &= ~HeadPart.Flag.Playable;
+                    empty.Model = null;
+                    empty.Parts.Clear();
+                }
+                mine = empty;
+            }
+            npc.HeadParts.Add(mine.ToLink());
+        }
         if (j.HeadTexture is { } tex && ctx.TryResolveRm<ITextureSetGetter>(tex, out var ts))
             npc.HeadTexture.SetTo(standalone != null ? standalone.LocalizeTextureSet(ts, allowed!) : ts);
         if (j.HairColor is { } hc)

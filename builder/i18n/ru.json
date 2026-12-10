@@ -76,6 +76,7 @@
  "Passera en jeu, avec des défauts à corriger : voir ci-dessous.": "Будет работать в игре, но есть недочёты: см. ниже.",
  "Prêt pour le jeu.": "Готово для игры.",
  "{0} (absent de l'export) -> ses pièces : {1}": "{0} (нет в экспорте) -> его части: {1}",
+ "{0} : son fichier 3D n'existe pas dans le jeu, pièce gardée sans modèle (sinon le jeu refuse la tête)": "{0}: его 3D-файла нет в игре, часть оставлена без модели (иначе игра отклонит голову)",
  "{0} absent de l'export RaceMenu": "{0} отсутствует в экспорте RaceMenu",
  "{0} -> {1} (headpart de l'export)": "{0} -> {1} (часть головы из экспорта)",
  "choisie à la main": "выбран вручную",

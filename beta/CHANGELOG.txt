@@ -1,6 +1,25 @@
 GenerateFollower - journal des modifications / changelog
 =======================================================
 
+1.4.3 (9 décembre 2026 / December 9, 2026) - Visage des presets Erin chauves / Face of bald Erin presets
+---------------------------------------------------------------------------------------------------
+
+FRANÇAIS
+- Race Erin : un preset chauve donnait en jeu un visage Erin par défaut, alors que l'aperçu du Builder était bon. Il garde
+  la coiffure par défaut d'Erin Race, dont le mod ne livre pas le fichier 3D : RaceMenu ne peut pas l'exporter, et le jeu
+  refusait la tête à laquelle elle manquait. Une pièce de tête absente de l'export et dont le fichier 3D n'existe pas dans
+  le jeu est maintenant gardée sans modèle (toutes races ; une ligne EXPORT du rapport le dit). Le follower reste chauve,
+  comme son preset : une coiffure s'ajoute dans sa fiche. Reconstruis les followers concernés. Merci au joueur qui l'a
+  signalé.
+
+ENGLISH
+- Erin race: a bald preset got a default Erin face in game, although the Builder preview was right. It keeps Erin Race's
+  default hair, whose 3D file isn't shipped with the mod: RaceMenu can't export it, and the game rejected the head that
+  lacked it. A head part that is missing from the export and whose 3D file doesn't exist in the game is now kept without
+  a model (all races; an EXPORT line in the report says so). The follower stays bald, like her preset: a hairstyle can be
+  added in her sheet. Rebuild the followers concerned. Thanks to the player who reported it.
+
+
 1.4.2 (9 décembre 2026 / December 9, 2026) - Aide pour valider, rapport de diagnostic / Approve hint, diagnostic report
 ---------------------------------------------------------------------------------------------------
 

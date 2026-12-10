@@ -1,4 +1,4 @@
-GenerateFollower 1.4.2
+GenerateFollower 1.4.3
 ======================
 
 Transforme tes presets RaceMenu (.jslot) en followers recrutables (un plugin ESL par pack), avec le visage exact
@@ -131,6 +131,8 @@ réutilisés, lueur des tatouages dans l'aperçu, affichage de Windows au-delà 
 Nouveau en 1.4.2 : tant qu'aucun follower n'est validé, une ligne sous la liste rappelle comment construire (« Valider »,
 puis « Construire un pack des validés ») ; le « Rapport de diagnostic » se crée de nouveau (il échouait sur app.log)
 et son bouton « Exporter… » en copie le ZIP où tu veux.
+Nouveau en 1.4.3 : visage par défaut en jeu corrigé quand le preset garde une pièce dont le fichier 3D n'existe pas
+(presets Erin chauves : la coiffure par défaut d'Erin Race). Reconstruis les followers concernés.
 Corrections en 1.2.1 : visage figé avec une tête « SMP Head » ; noms lisibles avec un jeu ou des mods traduits (chinois, russe, japonais…), réglage « Encodage
 des textes des plugins » en secours ; fenêtre de secours plus claire quand le composant WebView2 manque (adresse à
 copier, lien d'installation) ; message clair au lieu de dossiers vides quand un preset n'a pas de tête utilisable.

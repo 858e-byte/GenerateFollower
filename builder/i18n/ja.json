@@ -76,6 +76,7 @@
  "Passera en jeu, avec des défauts à corriger : voir ci-dessous.": "ゲームで動きますが、直すべき点があります：下を参照。",
  "Prêt pour le jeu.": "ゲームの準備ができています。",
  "{0} (absent de l'export) -> ses pièces : {1}": "{0}（エクスポートにない）-> そのパーツ：{1}",
+ "{0} : son fichier 3D n'existe pas dans le jeu, pièce gardée sans modèle (sinon le jeu refuse la tête)": "{0}：3Dファイルがゲーム内に存在しないため、モデルなしで残します（そうしないとゲームが頭部を拒否します）",
  "{0} absent de l'export RaceMenu": "RaceMenu エクスポートに {0} がありません",
  "{0} -> {1} (headpart de l'export)": "{0} -> {1}（エクスポートのヘッドパーツ）",
  "choisie à la main": "手動で選択",

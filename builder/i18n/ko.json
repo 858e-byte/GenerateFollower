@@ -76,6 +76,7 @@
  "Passera en jeu, avec des défauts à corriger : voir ci-dessous.": "게임에서 작동하지만 고칠 부분이 있습니다: 아래 참고.",
  "Prêt pour le jeu.": "게임 준비 완료.",
  "{0} (absent de l'export) -> ses pièces : {1}": "{0}(내보내기에 없음) -> 해당 파트: {1}",
+ "{0} : son fichier 3D n'existe pas dans le jeu, pièce gardée sans modèle (sinon le jeu refuse la tête)": "{0}: 3D 파일이 게임에 없어 모델 없이 유지합니다 (그렇지 않으면 게임이 머리를 거부합니다)",
  "{0} absent de l'export RaceMenu": "RaceMenu 내보내기에 {0} 없음",
  "{0} -> {1} (headpart de l'export)": "{0} -> {1}(내보내기의 헤드파트)",
  "choisie à la main": "직접 선택함",
